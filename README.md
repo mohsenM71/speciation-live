@@ -12,7 +12,10 @@ then open http://localhost:8000 (opening index.html directly from disk won't loa
 `db/*.json` are converted from the database files distributed with USGS PHREEQC
 (https://github.com/usgs-coupled/phreeqc3/tree/master/database):
 ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat), MINTEQA2 v4 (minteq.v4.dat),
-WATEQ4F (wateq4f.dat) and phreeqc.dat. Comments were stripped; species, reactions, log K, ΔH and
+WATEQ4F (wateq4f.dat) and phreeqc.dat.
+In(III) hydrolysis (InOH2+, In(OH)2+, In(OH)3, In(OH)4-, In(OH)3(s)) is added on top of every database from
+Baes & Mesmer (1976), The Hydrolysis of Cations (Wiley), as tabulated in the Wikipedia hydrolysis-constant
+compilation; it can be switched off under "Your data". Comments were stripped; species, reactions, log K, ΔH and
 analytic T-expressions are kept as in the source files.
 
 ## Limits

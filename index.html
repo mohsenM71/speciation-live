@@ -164,7 +164,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 <li>Use the <em>Precipitation</em> switch to leave solids out entirely (the saturation index is still reported, so you can see when a solution is supersaturated), or click individual solids under the plot to include or exclude them. Solids are equilibrium phases. Well-crystallised minerals such as hematite often win thermodynamically but form slowly. Untick them in the system table if they don't apply to your experiment.</li>
 <li>Concentrations are treated as molal ≈ molar, and gases are left out.</li>
 <li>Databases name things differently. MINTEQ v4 uses Sn(OH)₂ as the Sn(II) component, and ThermoChimie writes Sn(OH)⁺ where LLNL writes SnOH⁺. Check the component suggestions when you switch databases.</li>
-<li>None of the bundled databases has In(III). Add your own constants under <a href="#yours">Your data</a>.</li></ul></div>
+<li>None of the PHREEQC databases has In(III) complexes. The page adds In³⁺ hydrolysis from Baes &amp; Mesmer (1976) on top (switch it off under <a href="#yours">Your data</a>). Indium nitrate, chloride and organic complexes aren't included; add your own constants there.</li></ul></div>
 </div></section>
 
 <style>
@@ -206,6 +206,9 @@ In(OH)3 + 3 H+ = In+3 + 3 H2O
 <p class="msg" id="cmsg"></p>
 </div>
 <div>
+<h3>Built-in In(III) supplement</h3>
+<p class="note">None of the PHREEQC databases has indium hydroxo species, so the page adds In³⁺ hydrolysis from Baes &amp; Mesmer (1976) to whichever database you choose: InOH²⁺, In(OH)₂⁺, In(OH)₃, In(OH)₄⁻ and In(OH)₃(s). Your own custom reactions still take priority over it. You can see the exact values in the database browser under <em>In(III) hydrolysis supplement</em>.</p>
+<label class="chk" style="margin:6px 0 18px"><input type="checkbox" id="suppchk"> Add In(III) hydrolysis to every database</label>
 <h3>Load a whole database</h3>
 <p class="note">Any PHREEQC-format <code>.dat</code> file works: Thermoddem, a newer ThermoChimie release, or your own lab file. It's read in this browser only and then appears in the database list.</p>
 <input class="file" type="file" id="upload" accept=".dat,.txt">
@@ -231,7 +234,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 footer{font-size:14px;color:var(--mute)}footer p{max-width:90ch}
 </style>
 <footer class="band"><div class="wrap">
-<p>The thermodynamic data are the database files distributed with USGS PHREEQC (public domain): ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat; from the EQ3/6 data set), MINTEQA2 v4 (minteq.v4.dat), WATEQ4F (wateq4f.dat) and the PHREEQC default (phreeqc.dat). Values are shown as they appear in those files. Check critical constants against the original compilations before publishing, for example Baes &amp; Mesmer, NEA-TDB or the IUPAC stability-constants database. The solver is a simple teaching implementation, not a validated code.</p>
+<p>The thermodynamic data are the database files distributed with USGS PHREEQC (public domain): ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat; from the EQ3/6 data set), MINTEQA2 v4 (minteq.v4.dat), WATEQ4F (wateq4f.dat) and the PHREEQC default (phreeqc.dat). In(III) hydrolysis: Baes &amp; Mesmer (1976), <em>The Hydrolysis of Cations</em>, Wiley. Values are shown as they appear in those files. Check critical constants against the original compilations before publishing, for example Baes &amp; Mesmer, NEA-TDB or the IUPAC stability-constants database. The solver is a simple teaching implementation, not a validated code.</p>
 </div></footer>
 
 <script>
@@ -462,15 +465,38 @@ const DBS=[
  {id:'minteq.v4',file:'db/minteq.v4.json',label:'MINTEQA2 v4 (minteq.v4.dat)'},
  {id:'wateq4f',file:'db/wateq4f.json',label:'WATEQ4F (wateq4f.dat)'},
  {id:'phreeqc',file:'db/phreeqc.json',label:'PHREEQC default (phreeqc.dat)'}];
+const SUPP=`# In(III) hydrolysis supplement. Baes & Mesmer (1976) The Hydrolysis of Cations, Wiley; I = 0, 25 C.
+# Values as tabulated in the Wikipedia 'Hydrolysis constant' compilation table; verify against the original.
+# Brown & Ekberg (2016) give log K = -9.16 for In(OH)2+ (vs -7.82 here).
+SOLUTION_MASTER_SPECIES
+In        In+3      0     In      114.82
+SOLUTION_SPECIES
+In+3 = In+3
+    log_k 0
+In+3 + H2O = InOH+2 + H+
+    log_k -4.00
+In+3 + 2 H2O = In(OH)2+ + 2 H+
+    log_k -7.82
+In+3 + 3 H2O = In(OH)3 + 3 H+
+    log_k -12.4
+In+3 + 4 H2O = In(OH)4- + 4 H+
+    log_k -22.07
+PHASES
+In(OH)3(s)
+In(OH)3 + 3 H+ = In+3 + 3 H2O
+    log_k 5.08      # from log Ksp(In(OH)3 = In+3 + 3 OH-) = -36.92 and log Kw = -14
+`;
+DBS.push({id:'in-supp',text:SUPP,label:'In(III) hydrolysis supplement (Baes & Mesmer 1976)',supp:true});
 const PRESETS=[
  {n:'SnCl₂ 0.1 M',db:'sit',c:[['Sn+2',0.1],['Cl-',0.2]]},
+ {n:'In³⁺ hydrolysis',db:'sit',c:[['In+3',0.01]]},
  {n:'Sn(II) + citrate',db:'sit',c:[['Sn+2',0.01],['Cit-3',0.02]]},
  {n:'Fe(III) + EDTA',db:'sit',c:[['Fe+3',0.001],['Edta-4',0.001]]},
  {n:'Al + F',db:'wateq4f',c:[['Al+3',1e-4],['F-',1e-3]]},
  {n:'Uranyl + carbonate',db:'llnl',c:[['UO2+2',1e-5],['HCO3-',2e-3]]},
  {n:'Cu(II) + ammonia',db:'minteq.v4',c:[['Cu+2',1e-4],['NH4+',0.05]]}];
 const KEY='specLive.v1';
-let S={db:'sit',comps:[{name:'Sn+2',T:0.1},{name:'Cl-',T:0.2}],xvar:'pH',pr:[0,14],lr:[-6,0],pH:7,I:0,t:25,solids:true,mode:'frac',basis:0,ymin:-10,cmp:'',ov:{},ex:[],hid:[],custom:'',cur:0.5};
+let S={supp:true,db:'sit',comps:[{name:'Sn+2',T:0.1},{name:'Cl-',T:0.2}],xvar:'pH',pr:[0,14],lr:[-6,0],pH:7,I:0,t:25,solids:true,mode:'frac',basis:0,ymin:-10,cmp:'',ov:{},ex:[],hid:[],custom:'',cur:0.5};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const PARSED={};let UP=[];
@@ -489,11 +515,15 @@ function customDb(){
  const db=parseDat(S.custom||'','custom');CUST={text:S.custom,db};return db;
 }
 async function getDb(id){
- const base=await getParsed(id);if(!S.custom.trim())return base;
- const m=mergeDb([base,customDb()]);
- for(const d of Object.values(customDb().defs).concat(Object.values(customDb().phases)))for(const k of Object.keys(d.terms))
-  if(!m.defs[k]&&!['H+','H2O','e-'].includes(k))m.masters[k]=m.masters[k]||k.replace(/[+-]\d*$/,'');
- for(const d of Object.values(customDb().defs))if(d.ident)m.masters[d.name]=m.masters[d.name]||d.name;
+ const base=await getParsed(id);const extra=[];
+ if(S.supp&&id!=='in-supp')extra.push(await getParsed('in-supp',1));
+ if(S.custom.trim())extra.push(customDb());
+ if(!extra.length)return base;
+ const m=mergeDb([base,...extra]);
+ for(const x of extra){
+  for(const d of Object.values(x.defs).concat(Object.values(x.phases)))for(const k of Object.keys(d.terms))
+   if(!m.defs[k]&&!['H+','H2O','e-'].includes(k))m.masters[k]=m.masters[k]||k.replace(/[+-]\d*$/,'');
+  for(const d of Object.values(x.defs))if(d.ident)m.masters[d.name]=m.masters[d.name]||d.name;}
  return m;
 }
 const dbLabel=id=>(DBS.find(x=>x.id===id)||UP.find(x=>x.id===id)||{label:id}).label;
@@ -504,7 +534,7 @@ const sub=n=>esc(n);
 
 /* ---------- controls ---------- */
 function fillDbSelects(){
- const all=DBS.concat(UP);
+ const all=DBS.filter(d=>!d.supp).concat(UP);
  $('dbsel').innerHTML=all.map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('');$('dbsel').value=S.db;
  $('cmp').innerHTML='<option value="">Nothing</option>'+all.filter(d=>d.id!==S.db).map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('');$('cmp').value=S.cmp;
  $('dbw').innerHTML='<option value="*">All databases</option>'+all.map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('');if(!$('dbw').dataset.set){$('dbw').value=S.db;$('dbw').dataset.set=1;}
@@ -750,6 +780,7 @@ let dbt;$('dbq').addEventListener('input',()=>{clearTimeout(dbt);dbt=setTimeout(
 $('dbw').addEventListener('change',renderDbBrowser);$('dbk').addEventListener('change',renderDbBrowser);
 
 /* ---------- your data ---------- */
+$('suppchk').checked=S.supp;$('suppchk').addEventListener('change',()=>{S.supp=$('suppchk').checked;go();});
 $('applyc').addEventListener('click',()=>{S.custom=$('custom').value;CUST=null;const db=customDb();
  $('cmsg').textContent=S.custom.trim()?`Read ${Object.values(db.defs).filter(d=>!d.ident).length} reactions and ${Object.keys(db.phases).length} solids. New components appear in the component list.`:'Custom reactions cleared.';go();});
 $('clearc').addEventListener('click',()=>{$('custom').value='';S.custom='';CUST=null;$('cmsg').textContent='Custom reactions cleared.';go();});
