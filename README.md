@@ -15,8 +15,11 @@ ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat), MINTEQA2 v4 (minteq
 WATEQ4F (wateq4f.dat) and phreeqc.dat.
 In(III) hydrolysis (InOH2+, In(OH)2+, In(OH)3, In(OH)4-, In(OH)3(s)) is added on top of every database from
 Baes & Mesmer (1976), The Hydrolysis of Cations (Wiley), as tabulated in the Wikipedia hydrolysis-constant
-compilation. In(III) nitrate complexes InNO3+2 (log K1 = 0.18) and In(NO3)2+ (log beta2 = -0.30) are added
-from Tuck (1983), Pure Appl. Chem. 55, 1477 (tentative; 0.69 M HClO4, 20 C; not corrected to I = 0).
+compilation. Further In(III) complexes are added from D. G. Tuck (1983), Critical survey of stability
+constants of complexes of indium, Pure Appl. Chem. 55, 1477 (only values rated recommended or tentative):
+F- (InF+2..InF4-), Cl- (InCl+2), Br- (InBr+2, InBr2+), I- (InI+2), SCN- (InSCN+2), SO4-2 (InSO4+..In(SO4)3-3),
+NO3- (InNO3+2, In(NO3)2+) and acac- (InAcac+2; acac pKa 8.99 from IUPAC, Pure Appl. Chem. 54, 2557, 1982).
+These were measured in 0.5-4 M perchlorate media and are NOT corrected to I = 0.
 Both can be switched off under "Your data". Comments were stripped; species, reactions, log K, ΔH and
 analytic T-expressions are kept as in the source files.
 
