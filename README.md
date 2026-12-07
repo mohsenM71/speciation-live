@@ -15,7 +15,9 @@ ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat), MINTEQA2 v4 (minteq
 WATEQ4F (wateq4f.dat) and phreeqc.dat.
 In(III) hydrolysis (InOH2+, In(OH)2+, In(OH)3, In(OH)4-, In(OH)3(s)) is added on top of every database from
 Baes & Mesmer (1976), The Hydrolysis of Cations (Wiley), as tabulated in the Wikipedia hydrolysis-constant
-compilation; it can be switched off under "Your data". Comments were stripped; species, reactions, log K, ΔH and
+compilation. In(III) nitrate complexes InNO3+2 (log K1 = 0.18) and In(NO3)2+ (log beta2 = -0.30) are added
+from Tuck (1983), Pure Appl. Chem. 55, 1477 (tentative; 0.69 M HClO4, 20 C; not corrected to I = 0).
+Both can be switched off under "Your data". Comments were stripped; species, reactions, log K, ΔH and
 analytic T-expressions are kept as in the source files.
 
 ## Limits

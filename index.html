@@ -164,7 +164,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 <li>Use the <em>Precipitation</em> switch to leave solids out entirely (the saturation index is still reported, so you can see when a solution is supersaturated), or click individual solids under the plot to include or exclude them. Solids are equilibrium phases. Well-crystallised minerals such as hematite often win thermodynamically but form slowly. Untick them in the system table if they don't apply to your experiment.</li>
 <li>Concentrations are treated as molal ≈ molar, and gases are left out.</li>
 <li>Databases name things differently. MINTEQ v4 uses Sn(OH)₂ as the Sn(II) component, and ThermoChimie writes Sn(OH)⁺ where LLNL writes SnOH⁺. Check the component suggestions when you switch databases.</li>
-<li>None of the PHREEQC databases has In(III) complexes. The page adds In³⁺ hydrolysis from Baes &amp; Mesmer (1976) on top (switch it off under <a href="#yours">Your data</a>). Indium nitrate, chloride and organic complexes aren't included; add your own constants there.</li></ul></div>
+<li>None of the PHREEQC databases has In(III) complexes. The page adds In³⁺ hydrolysis (Baes &amp; Mesmer 1976) and the two nitrate complexes (Tuck 1983, tentative, measured at 0.69 M) on top. Switch them off under <a href="#yours">Your data</a>. Indium chloride and organic complexes aren't included; add your own constants there.</li></ul></div>
 </div></section>
 
 <style>
@@ -198,6 +198,12 @@ In+3 + H2O = InOH+2 + H+
     log_k  -4.0        # format example only: use your own constants
     delta_h 0 kJ/mol
 
+# In(III) nitrate: Tuck (1983) Pure Appl. Chem. 55, 1477 (IUPAC critical survey), study 68F:
+# log K1 = 0.18 +/- 0.08, log K2 = -0.48 +/- 0.10, 0.69 M HClO4, 20 C, 'tentative'. Not corrected to I = 0.
+In+3 + NO3- = InNO3+2
+    log_k 0.18
+In+3 + 2 NO3- = In(NO3)2+
+    log_k -0.30     # beta2 = K1*K2
 PHASES
 In(OH)3(s)
 In(OH)3 + 3 H+ = In+3 + 3 H2O
@@ -207,8 +213,8 @@ In(OH)3 + 3 H+ = In+3 + 3 H2O
 </div>
 <div>
 <h3>Built-in In(III) supplement</h3>
-<p class="note">None of the PHREEQC databases has indium hydroxo species, so the page adds In³⁺ hydrolysis from Baes &amp; Mesmer (1976) to whichever database you choose: InOH²⁺, In(OH)₂⁺, In(OH)₃, In(OH)₄⁻ and In(OH)₃(s). Your own custom reactions still take priority over it. You can see the exact values in the database browser under <em>In(III) hydrolysis supplement</em>.</p>
-<label class="chk" style="margin:6px 0 18px"><input type="checkbox" id="suppchk"> Add In(III) hydrolysis to every database</label>
+<p class="note">None of the PHREEQC databases has indium complexes, so the page adds them to whichever database you choose. Hydrolysis comes from Baes &amp; Mesmer (1976): InOH²⁺, In(OH)₂⁺, In(OH)₃, In(OH)₄⁻ and In(OH)₃(s). Nitrate complexes come from Tuck's IUPAC survey (1983): InNO₃²⁺ (log K₁ = 0.18) and In(NO₃)₂⁺ (log β₂ = −0.30). These are tentative values measured in 0.69 M HClO₄ at 20 °C and are not corrected to zero ionic strength, so they are most meaningful at I ≈ 0.7 M. Your own custom reactions still take priority over it. You can see the exact values in the database browser under <em>In(III) hydrolysis supplement</em>.</p>
+<label class="chk" style="margin:6px 0 18px"><input type="checkbox" id="suppchk"> Add In(III) hydrolysis and nitrate complexes to every database</label>
 <h3>Load a whole database</h3>
 <p class="note">Any PHREEQC-format <code>.dat</code> file works: Thermoddem, a newer ThermoChimie release, or your own lab file. It's read in this browser only and then appears in the database list.</p>
 <input class="file" type="file" id="upload" accept=".dat,.txt">
@@ -234,7 +240,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 footer{font-size:14px;color:var(--mute)}footer p{max-width:90ch}
 </style>
 <footer class="band"><div class="wrap">
-<p>The thermodynamic data are the database files distributed with USGS PHREEQC (public domain): ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat; from the EQ3/6 data set), MINTEQA2 v4 (minteq.v4.dat), WATEQ4F (wateq4f.dat) and the PHREEQC default (phreeqc.dat). In(III) hydrolysis: Baes &amp; Mesmer (1976), <em>The Hydrolysis of Cations</em>, Wiley. Values are shown as they appear in those files. Check critical constants against the original compilations before publishing, for example Baes &amp; Mesmer, NEA-TDB or the IUPAC stability-constants database. The solver is a simple teaching implementation, not a validated code.</p>
+<p>The thermodynamic data are the database files distributed with USGS PHREEQC (public domain): ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat; from the EQ3/6 data set), MINTEQA2 v4 (minteq.v4.dat), WATEQ4F (wateq4f.dat) and the PHREEQC default (phreeqc.dat). In(III) hydrolysis: Baes &amp; Mesmer (1976), <em>The Hydrolysis of Cations</em>, Wiley. In(III) nitrate: D. G. Tuck (1983), Critical survey of stability constants of complexes of indium, <em>Pure Appl. Chem.</em> 55, 1477–1528. Values are shown as they appear in those files. Check critical constants against the original compilations before publishing, for example Baes &amp; Mesmer, NEA-TDB or the IUPAC stability-constants database. The solver is a simple teaching implementation, not a validated code.</p>
 </div></footer>
 
 <script>
@@ -465,7 +471,7 @@ const DBS=[
  {id:'minteq.v4',file:'db/minteq.v4.json',label:'MINTEQA2 v4 (minteq.v4.dat)'},
  {id:'wateq4f',file:'db/wateq4f.json',label:'WATEQ4F (wateq4f.dat)'},
  {id:'phreeqc',file:'db/phreeqc.json',label:'PHREEQC default (phreeqc.dat)'}];
-const SUPP=`# In(III) hydrolysis supplement. Baes & Mesmer (1976) The Hydrolysis of Cations, Wiley; I = 0, 25 C.
+const SUPP=`# In(III) supplement. Hydrolysis: Baes & Mesmer (1976) The Hydrolysis of Cations, Wiley; I = 0, 25 C.
 # Values as tabulated in the Wikipedia 'Hydrolysis constant' compilation table; verify against the original.
 # Brown & Ekberg (2016) give log K = -9.16 for In(OH)2+ (vs -7.82 here).
 SOLUTION_MASTER_SPECIES
@@ -481,15 +487,22 @@ In+3 + 3 H2O = In(OH)3 + 3 H+
     log_k -12.4
 In+3 + 4 H2O = In(OH)4- + 4 H+
     log_k -22.07
+# In(III) nitrate: Tuck (1983) Pure Appl. Chem. 55, 1477 (IUPAC critical survey), study 68F:
+# log K1 = 0.18 +/- 0.08, log K2 = -0.48 +/- 0.10, 0.69 M HClO4, 20 C, 'tentative'. Not corrected to I = 0.
+In+3 + NO3- = InNO3+2
+    log_k 0.18
+In+3 + 2 NO3- = In(NO3)2+
+    log_k -0.30     # beta2 = K1*K2
 PHASES
 In(OH)3(s)
 In(OH)3 + 3 H+ = In+3 + 3 H2O
     log_k 5.08      # from log Ksp(In(OH)3 = In+3 + 3 OH-) = -36.92 and log Kw = -14
 `;
-DBS.push({id:'in-supp',text:SUPP,label:'In(III) hydrolysis supplement (Baes & Mesmer 1976)',supp:true});
+DBS.push({id:'in-supp',text:SUPP,label:'In(III) supplement: hydrolysis + nitrate',supp:true});
 const PRESETS=[
  {n:'SnCl₂ 0.1 M',db:'sit',c:[['Sn+2',0.1],['Cl-',0.2]]},
  {n:'In³⁺ hydrolysis',db:'sit',c:[['In+3',0.01]]},
+ {n:'In(NO₃)₃ 0.1 M',db:'sit',c:[['In+3',0.1],['NO3-',0.3]]},
  {n:'Sn(II) + citrate',db:'sit',c:[['Sn+2',0.01],['Cit-3',0.02]]},
  {n:'Fe(III) + EDTA',db:'sit',c:[['Fe+3',0.001],['Edta-4',0.001]]},
  {n:'Al + F',db:'wateq4f',c:[['Al+3',1e-4],['F-',1e-3]]},
