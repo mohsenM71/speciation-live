@@ -89,6 +89,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 #plot text{font:12px "IBM Plex Sans",sans-serif;fill:var(--mute)}#plot .sl{font-weight:600;font-size:12.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 4px}.legend button{display:flex;gap:6px;align-items:center;font-size:13px;min-height:32px;padding:2px 9px;border:1px solid var(--line);border-radius:99px;background:var(--bg);cursor:pointer}.legend button[aria-pressed=false]{opacity:.4}.sw{width:14px;height:4px;border-radius:2px;display:inline-block}
 .msg{font-size:14px;color:var(--acc);margin:4px}
+.solrow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:2px 4px 6px;font-size:13px}.solrow .lb{color:var(--mute);margin-right:4px}.solrow button{min-height:32px;padding:2px 10px;border:1px dashed var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-size:13px}.solrow button[aria-pressed=true]{border-style:solid;border-color:var(--ink)}.solrow button[aria-pressed=false]{opacity:.5;text-decoration:line-through}.solrow small{opacity:.7;margin-left:5px}.solrow .warn{color:var(--acc);font-weight:600}
 .ro{margin-top:14px}.ro table,.tbl{width:100%;border-collapse:collapse;font-size:14px}.ro th,.ro td,.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.ro td.r,.tbl td.r,.tbl th.r,.ro th.r{text-align:right;white-space:nowrap}
 .ro th,.tbl th{font-weight:500;color:var(--mute);font-size:13px}
 .rohead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
@@ -103,7 +104,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
  <div><label for="xvar">x-axis</label><select id="xvar"></select></div>
  <div class="row3"><div><label for="x0">From</label><input id="x0" inputmode="decimal"></div><div><label for="x1">To</label><input id="x1" inputmode="decimal"></div><div><label for="fixph">pH (fixed)</label><input id="fixph" inputmode="decimal"></div></div>
  <div class="row2"><div><label for="ion">Ionic strength (M)</label><input id="ion" inputmode="decimal"></div><div><label for="temp">Temperature (°C)</label><input id="temp" inputmode="decimal"></div></div>
- <label class="chk"><input type="checkbox" id="solids"> Allow solids to precipitate</label>
+ <div><span class="lbl">Precipitation (solids)</span><div class="seg" role="group" aria-label="Precipitation"><button id="pinc" aria-pressed="true">Include</button><button id="pexc" aria-pressed="false">Exclude</button></div></div>
  <div><span class="lbl">Diagram</span><div class="seg" role="group" aria-label="Diagram type"><button id="mfrac" aria-pressed="true">Fraction</button><button id="mlog" aria-pressed="false">log C</button></div></div>
  <div class="row2"><div><label for="basis">Fraction of</label><select id="basis"></select></div><div><label for="ymin">log C floor</label><input id="ymin" inputmode="decimal"></div></div>
  <div><label for="cmp">Compare with (dashed)</label><select id="cmp"></select></div>
@@ -113,6 +114,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
   <div class="ptitle"><h2 id="ptitle">Speciation</h2><span class="st" id="pstat"></span></div>
   <div class="fig" id="plot"><svg id="svg" tabindex="0" aria-label="Speciation diagram; use arrow keys to move the cursor" role="img"></svg></div>
   <div class="legend" id="legend"></div>
+  <div class="solrow" id="solrow"></div>
   <div class="msg" id="msg" role="status"></div>
  </div>
  <div class="ro">
@@ -159,7 +161,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 <div class="cav"><h3>Limits to keep in mind</h3><ul>
 <li>Oxidation states are fixed: no redox, no pe or Eh axis. Sn²⁺ and Sn⁴⁺ count as separate components.</li>
 <li>Activities use Davies everywhere, even with a SIT or B-dot database. Above about 0.5 M, results will differ from PHREEQC or Spana run with SIT.</li>
-<li>Solids are equilibrium phases. Well-crystallised minerals such as hematite often win thermodynamically but form slowly. Untick them in the system table if they don't apply to your experiment.</li>
+<li>Use the <em>Precipitation</em> switch to leave solids out entirely (the saturation index is still reported, so you can see when a solution is supersaturated), or click individual solids under the plot to include or exclude them. Solids are equilibrium phases. Well-crystallised minerals such as hematite often win thermodynamically but form slowly. Untick them in the system table if they don't apply to your experiment.</li>
 <li>Concentrations are treated as molal ≈ molar, and gases are left out.</li>
 <li>Databases name things differently. MINTEQ v4 uses Sn(OH)₂ as the Sn(II) component, and ThermoChimie writes Sn(OH)⁺ where LLNL writes SnOH⁺. Check the component suggestions when you switch databases.</li>
 <li>None of the bundled databases has In(III). Add your own constants under <a href="#yours">Your data</a>.</li></ul></div>
@@ -389,7 +391,7 @@ function solveLin(M,b){
   return x.every(isFinite)?x:null;
 }
 /* one equilibrium point. T: totals; pH; returns {c, n, u, act} */
-function equil(sys,T,pH,I,tC,guess){
+function equil(sys,T,pH,I,tC,guess,noPpt){
   const m=sys.C.length,LN=Math.LN10;
   const gC=sys.C.map((c)=>lgGamma(chargeOf(c),I,tC));
   const sp=sys.species,so=sys.solids;
@@ -397,7 +399,7 @@ function equil(sys,T,pH,I,tC,guess){
   const d=so.map(s=>LN*(s.lk+s.nuH*pH-s.nu.reduce((a,v,j)=>a+v*gC[j],0)));
   const active=[j=>0];active.length=0;
   let u=guess&&guess.u?guess.u.slice():T.map(t=>Math.log(Math.max(t,1e-30)));
-  let A=guess&&guess.A?guess.A.filter(i=>i<so.length):[];let n=A.map(()=>0);
+  let A=!noPpt&&guess&&guess.A?guess.A.filter(i=>i<so.length):[];let n=A.map(()=>0);
   const conc=u=>b.map((bi,i)=>{let e=bi;for(let j=0;j<m;j++)e+=sp[i].nu[j]*u[j];return Math.exp(Math.min(e,600));});
   const resid=(u,n,A)=>{const c=conc(u);const g=T.map((t,j)=>{let s=-t;for(let i=0;i<sp.length;i++)s+=sp[i].nu[j]*c[i];A.forEach((s2,k)=>{s+=so[s2].nu[j]*n[k];});return s;});
     const h=A.map(s2=>{let v=-d[s2];for(let j=0;j<m;j++)v+=so[s2].nu[j]*u[j];return v;});return {c,g,h};};
@@ -427,7 +429,7 @@ function equil(sys,T,pH,I,tC,guess){
     let mi=-1,mv=-1e-12*Math.max(...T);res.n.forEach((v,q)=>{if(v<mv){mv=v;mi=q;}});
     if(mi>=0){A=A.filter((_,q)=>q!==mi);continue;}
     let best=-1,bv=1e-7;
-    if(A.length<m)so.forEach((s,q)=>{if(A.includes(q)||tried.has(q+':'+A.join(',')))return;let v=-d[q];for(let j=0;j<m;j++)v+=s.nu[j]*u[j];if(v>bv){bv=v;best=q;}});
+    if(A.length<m&&!noPpt)so.forEach((s,q)=>{if(A.includes(q)||tried.has(q+':'+A.join(',')))return;let v=-d[q];for(let j=0;j<m;j++)v+=s.nu[j]*u[j];if(v>bv){bv=v;best=q;}});
     if(best<0)break;tried.add(best+':'+A.join(','));A=A.concat([best]);
   }
   if(!res)return null;
@@ -437,11 +439,11 @@ function equil(sys,T,pH,I,tC,guess){
 }
 /* sweep: xvar = 'pH' or component index */
 function sweep(sys,opt){
-  const {T,pH,I,tC,x0,x1,steps,xvar}=opt;const out=[];let g=null;
+  const {T,pH,I,tC,x0,x1,steps,xvar,noPpt}=opt;const out=[];let g=null;
   for(let k=0;k<=steps;k++){
     const x=x0+(x1-x0)*k/steps;const TT=T.slice();let p=pH;
     if(xvar==='pH')p=x;else TT[xvar]=Math.pow(10,x);
-    const r=equil(sys,TT,p,I,tC,g);
+    const r=equil(sys,TT,p,I,tC,g,noPpt);
     if(r){g={u:r.u,A:r.A,nmap:r.nmap};out.push({x,T:TT,c:r.c,n:r.nmap,SI:r.SI});}else{g=null;out.push({x,T:TT,c:null});}
   }
   return out;
@@ -515,7 +517,7 @@ function renderComps(){
 }
 function syncInputs(){
  const r=S.xvar==='pH'?S.pr:S.lr;$('x0').value=r[0];$('x1').value=r[1];$('fixph').value=S.pH;$('fixph').disabled=S.xvar==='pH';
- $('ion').value=S.I;$('temp').value=S.t;$('solids').checked=S.solids;$('ymin').value=S.ymin;
+ $('ion').value=S.I;$('temp').value=S.t;$('pinc').setAttribute('aria-pressed',!!S.solids);$('pexc').setAttribute('aria-pressed',!S.solids);$('ymin').value=S.ymin;
  $('mfrac').setAttribute('aria-pressed',S.mode==='frac');$('mlog').setAttribute('aria-pressed',S.mode==='log');
  $('basis').disabled=S.mode!=='frac';$('ymin').disabled=S.mode!=='log';
  $('custom').value=S.custom;
@@ -535,7 +537,7 @@ const numIn=(id,f)=>$(id).addEventListener('change',()=>{const v=pn($(id).value)
 numIn('x0',v=>{(S.xvar==='pH'?S.pr:S.lr)[0]=v;});numIn('x1',v=>{(S.xvar==='pH'?S.pr:S.lr)[1]=v;});
 numIn('fixph',v=>S.pH=v);numIn('ion',v=>S.I=Math.max(0,Math.min(v,3)));numIn('temp',v=>S.t=Math.max(0,Math.min(v,300)));
 numIn('ymin',v=>S.ymin=Math.min(-1,Math.max(-30,v)));
-$('solids').addEventListener('change',()=>{S.solids=$('solids').checked;go();});
+$('pinc').addEventListener('click',()=>{S.solids=true;syncInputs();go();});$('pexc').addEventListener('click',()=>{S.solids=false;syncInputs();go();});
 $('mfrac').addEventListener('click',()=>{S.mode='frac';syncInputs();draw();});$('mlog').addEventListener('click',()=>{S.mode='log';syncInputs();draw();});
 $('basis').addEventListener('change',()=>{S.basis=+$('basis').value;draw();});
 
@@ -592,7 +594,7 @@ function mapComps(from,to,comps){
  return {out,notes};
 }
 /* ---------- compute ---------- */
-let SYS=null,RES=null,SYS2=null,RES2=null,DB=null,DB2=null,COL={},job=0;
+let SOLALL=[],SYS=null,RES=null,SYS2=null,RES2=null,DB=null,DB2=null,COL={},job=0;
 function xRange(){return S.xvar==='pH'?S.pr:S.lr;}
 async function go(){
  const my=++job;save();$('msg').textContent='';
@@ -605,18 +607,18 @@ async function go(){
   if(bad.length)$('msg').textContent=`Not a component in ${dbLabel(S.db)}: ${bad.map(c=>c.name||'(empty)').join(', ')}. Pick a name from the suggestions, or add it under Your data.`;
   if(!comps.length){SYS=null;RES=null;draw();renderSys();renderPhr();return;}
   const ex=new Set(S.ex);
-  SYS=buildSystem(DB,comps,{solids:S.solids,excluded:ex});sysLogK(DB,SYS,S.t,S.ov);
+  SYS=buildSystem(DB,comps,{solids:true,excluded:ex});SOLALL=buildSystem(DB,comps,{solids:true}).solids.map(x=>x.name);sysLogK(DB,SYS,S.t,S.ov);
   SYS.idx=S.comps.map(c=>comps.indexOf(c));
   const [a,b]=xRange();const xv=S.xvar==='pH'?'pH':SYS.idx[S.xvar];
   $('pstat').textContent='Solving…';await new Promise(r=>setTimeout(r,0));if(my!==job)return;
-  RES=sweep(SYS,{T:comps.map(c=>c.T),pH:S.pH,I:S.I,tC:S.t,x0:a,x1:b,steps:200,xvar:xv<0?'pH':xv});
-  COL={};SYS.species.forEach((s,i)=>COL[s.name]=PAL[i%PAL.length]);SYS.solids.forEach((s,i)=>COL['s:'+s.name]=PAL[(i+5)%PAL.length]);
+  RES=sweep(SYS,{T:comps.map(c=>c.T),pH:S.pH,I:S.I,tC:S.t,x0:a,x1:b,steps:200,xvar:xv<0?'pH':xv,noPpt:!S.solids});
+  COL={};SYS.species.forEach((s,i)=>COL[s.name]=PAL[i%PAL.length]);SYS.solids.forEach((s,i)=>COL['s:'+s.name]=PAL[(SYS.species.length+i)%PAL.length]);
   SYS2=null;RES2=null;
   if(S.cmp){DB2=await getDb(S.cmp);if(my!==job)return;const k2=new Set(componentList(DB2));const mp=mapComps(DB,DB2,comps);const c2=mp.out.filter(c=>k2.has(c.name));if(mp.notes.length&&c2.length===comps.length)$('msg').textContent+=` Compared using ${mp.notes.join('; ')}.`;
-   if(c2.length===comps.length){SYS2=buildSystem(DB2,c2,{solids:S.solids});sysLogK(DB2,SYS2,S.t,{});RES2=sweep(SYS2,{T:c2.map(c=>c.T),pH:S.pH,I:S.I,tC:S.t,x0:a,x1:b,steps:200,xvar:xv<0?'pH':xv});}
+   if(c2.length===comps.length){SYS2=buildSystem(DB2,c2,{solids:true});sysLogK(DB2,SYS2,S.t,{});RES2=sweep(SYS2,{T:c2.map(c=>c.T),pH:S.pH,I:S.I,tC:S.t,x0:a,x1:b,steps:200,xvar:xv<0?'pH':xv,noPpt:!S.solids});}
    else $('msg').textContent+=` ${dbLabel(S.cmp)} has no match for ${mp.out.filter(c=>!k2.has(c.name)).map(c=>c.name).join(', ')}, so there is nothing to compare.`;}
   const nf=RES.filter(p=>!p.c).length;if(nf)$('msg').textContent+=` The solver failed at ${nf} of ${RES.length} points (left as gaps).`;
-  $('pstat').textContent=`${dbLabel(S.db)} · ${SYS.species.length} aqueous species · ${SYS.solids.length} candidate solids · I = ${S.I} M · ${S.t} °C`;
+  $('pstat').textContent=`${dbLabel(S.db)} · ${SYS.species.length} aqueous species · ${SYS.solids.length} candidate solids (precipitation ${S.solids?'included':'excluded'}) · I = ${S.I} M · ${S.t} °C`;
   draw();renderSys();renderPhr();renderPicker();
  }catch(err){$('msg').textContent='Error: '+err.message;$('pstat').textContent='';}
 }
@@ -666,8 +668,20 @@ function draw(){
  svg.innerHTML=g;svg._geo={L,pw};
  $('ptitle').textContent=frac?`Fraction of ${S.comps[S.basis]?.name||''} vs ${S.xvar==='pH'?'pH':'log total'}`:'log concentration of every species';
  $('legend').innerHTML=sr.map(o=>`<button data-k="${esc(o.k)}" aria-pressed="${!hid.has(o.k)}"><span class="sw" style="background:${COL[o.k]};${o.solid?'height:8px':''}"></span>${esc(o.name)}</button>`).join('')+(RES2?`<span class="note" style="align-self:center">dashed: ${esc(dbLabel(S.cmp))}</span>`:'');
+ renderSolRow();
  readout();
 }
+
+function renderSolRow(){
+ if(!SYS||!RES||!SOLALL.length){$('solrow').innerHTML=SYS&&RES?'<span class="lb">No solids in the database for these components.</span>':'';return;}
+ const ex=new Set(S.ex);
+ const info=n=>{const q=SYS.solids.findIndex(x=>x.name===n);if(q<0)return '';let mx=-Infinity,xs=[];
+  RES.forEach(p=>{if(!p.c)return;if(p.SI&&p.SI[q]>mx)mx=p.SI[q];if(p.n&&p.n[q]>0)xs.push(p.x);});
+  if(S.solids)return xs.length?`forms ${xs[0].toFixed(1)}–${xs[xs.length-1].toFixed(1)}`:'does not form';
+  return mx>0?`<span class="warn">supersaturated, max SI ${mx.toFixed(1)}</span>`:`max SI ${isFinite(mx)?mx.toFixed(1):'–'}`;};
+ $('solrow').innerHTML=`<span class="lb">Solids${S.solids?'':' (precipitation excluded: shown only as a check)'}:</span>`+SOLALL.map(n=>`<button data-s="${esc(n)}" aria-pressed="${!ex.has('s:'+n)}" title="Click to ${ex.has('s:'+n)?'include':'exclude'} this solid">${esc(n)}${ex.has('s:'+n)?'':`<small>${info(n)}</small>`}</button>`).join('');
+}
+$('solrow').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const k='s:'+b.dataset.s;S.ex=S.ex.includes(k)?S.ex.filter(x=>x!==k):S.ex.concat(k);go();});
 const setCur=e=>{const g=svg._geo;if(!g)return;const r=svg.getBoundingClientRect();S.cur=Math.max(0,Math.min(1,(e.clientX-r.left-g.L)/g.pw));draw();};
 svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);setCur(e);});
 svg.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')setCur(e);});
@@ -683,7 +697,7 @@ function readout(){
  const rows=SYS.species.map((s,i)=>({n:s.name,c:p.c[i],f:bj>=0&&s.nu[bj]?s.nu[bj]*p.c[i]/p.T[bj]:null})).sort((a,b)=>(b.f??-1)-(a.f??-1)||b.c-a.c);
  let h=`<thead><tr><th>Species</th><th class="r">Conc. (M)</th><th class="r">log C</th><th class="r">% of ${esc(S.comps[S.basis]?.name||'')}</th></tr></thead><tbody>`;
  h+=rows.filter(r=>r.c>1e-30).map(r=>`<tr><td><span class="sw" style="background:${COL[r.n]};margin-right:6px"></span>${sub(r.n)}</td><td class="r num">${fsci(r.c)}</td><td class="r num">${fmt(Math.log10(r.c))}</td><td class="r num">${r.f==null?'–':fmt(100*r.f,1)}</td></tr>`).join('');
- if(SYS.solids.length){h+=`<tr><th>Solid</th><th class="r">Amount (M)</th><th class="r">SI</th><th class="r">% of ${esc(S.comps[S.basis]?.name||'')}</th></tr>`;
+ if(SYS.solids.length){h+=`<tr><th>Solid${S.solids?'':' (excluded; SI &gt; 0 = would precipitate)'}</th><th class="r">Amount (M)</th><th class="r">SI</th><th class="r">% of ${esc(S.comps[S.basis]?.name||'')}</th></tr>`;
   h+=SYS.solids.map((s,q)=>({s,q,si:p.SI[q],n:p.n[q]||0})).sort((a,b)=>b.si-a.si).slice(0,12).map(({s,q,si,n})=>`<tr><td>${esc(s.name)} <span class="note">${esc(s.formula)}</span></td><td class="r num">${n?fsci(n):'–'}</td><td class="r num">${fmt(si)}</td><td class="r num">${n&&bj>=0&&s.nu[bj]?fmt(100*s.nu[bj]*n/p.T[bj],1):'–'}</td></tr>`).join('');}
  $('rotab').innerHTML=h+'</tbody>';
  /* compare logK table */
@@ -704,7 +718,7 @@ function renderSys(){
  const row=(s,solid)=>{const key=solid?'s:'+s.name:s.name;const d=solid?DB.phases[s.name]:DB.defs[s.name];const isM=!solid&&SYS.C.includes(s.name);
   const ovv=S.ov[key];const base=d?(d.ident?0:d.logk):0;
   return `<tr><td>${isM?'':`<input type="checkbox" data-x="${esc(key)}" ${ex.has(key)?'':'checked'} aria-label="Include ${esc(s.name)}">`}</td><td>${esc(s.name)}${solid?' <span class="note">(s)</span>':''}</td><td class="rx">${esc(rxOf(s.name,solid))}</td><td class="r">${isM?'<span class="num">0</span>':`<input data-o="${esc(key)}" value="${ovv!=null?ovv:fmt(base,3)}" class="${ovv!=null?'ov':''}" inputmode="decimal" aria-label="log K for ${esc(s.name)}">`}</td><td class="r num">${fmt(s.lk,2)}</td><td>${d&&d.an?'analytic':d&&d.dh?'ΔH':'25 °C only'}</td></tr>`;};
- $('systab').innerHTML=`<thead><tr><th>Use</th><th>Species</th><th>Reaction as written in the database</th><th class="r">log K (25 °C)</th><th class="r">log β or log K<sub>s</sub> at ${S.t} °C</th><th>T data</th></tr></thead><tbody>${all.species.map(s=>row(s,false)).join('')}${S.solids?all.solids.map(s=>row(s,true)).join(''):''}</tbody>`;
+ $('systab').innerHTML=`<thead><tr><th>Use</th><th>Species</th><th>Reaction as written in the database</th><th class="r">log K (25 °C)</th><th class="r">log β or log K<sub>s</sub> at ${S.t} °C</th><th>T data</th></tr></thead><tbody>${all.species.map(s=>row(s,false)).join('')}${all.solids.map(s=>row(s,true)).join('')}</tbody>`;
 }
 $('systab').addEventListener('change',e=>{const t=e.target;
  if(t.dataset.x){const k=t.dataset.x;S.ex=t.checked?S.ex.filter(x=>x!==k):S.ex.concat(k);go();}
