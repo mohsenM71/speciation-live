@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speciation Live</title>
+<meta name="claude:search" content="An interactive aqueous speciation diagram simulator that runs in the browser, in the spirit of HYDRA/MEDUSA, Spana and PHREEQC. Pick metals and ligands, totals, pH range, ionic strength and temperature; it pulls every complex and solid from public thermodynamic databases (ThermoChimie, LLNL, MINTEQ, WATEQ4F, PHREEQC) and plots fraction and log-concentration diagrams. Includes a database browser, a step-by-step explanation of the math, custom reactions and a PHREEQC input generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, exact — a lab instrument, not a brochure.
+   IDEA: the classic textbook speciation plot (Medusa / Sillén), live.
+   PICTURE: the diagram itself, large, with the controls that drive it.
+   COLOUR and TYPE: white paper / near-black ink, vermilion cursor; IBM Plex Sans + Plex Mono numbers.
+   LAYOUT: controls column + big plot; sections below for the system, the method, the database, your data, PHREEQC. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#14171c,#ebe8e3);--mute:light-dark(#5d636b,#9aa0a6);--line:light-dark(#dfe1e3,#2a2e33);--panel:light-dark(#f4f4f2,#191c1f);--acc:light-dark(#d9381e,#ff6a4a);--acc2:light-dark(#fff1ec,#2a1712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}h2{font-size:clamp(26px,3vw,34px);font-weight:600}h3{font-size:18px;font-weight:600}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.num,code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+a{color:var(--acc)}button,input,select,textarea{font:inherit;color:inherit}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:20px}
+.btn{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer}.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:10px}.top .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline}
+.brand{font-size:clamp(28px,3.4vw,40px);font-weight:600;letter-spacing:-.01em;margin:0}.brand span{color:var(--acc)}
+.nav{display:flex;gap:4px 16px;flex-wrap:wrap;margin-left:auto}.nav a{color:var(--ink);text-decoration:none;padding:10px 0;border-bottom:2px solid transparent}.nav a:hover{border-color:var(--acc)}
+.lede{color:var(--mute);max-width:70ch;margin:6px 0 0;flex-basis:100%}
+</style>
+<header class="band top"><div class="wrap">
+<h1 class="brand">Speciation <span>Live</span></h1>
+<nav class="nav" aria-label="Sections"><a href="#pick">Pick</a><a href="#lab">Lab</a><a href="#system">System</a><a href="#learn">How it works</a><a href="#database">Database</a><a href="#yours">Your data</a><a href="#phreeqc">To PHREEQC</a></nav>
+<p class="lede">Pick metals and ligands from the periodic table. The page finds every complex and solid in a public thermodynamic database, solves the mass balances at each pH and draws the speciation diagram, much like HYDRA/MEDUSA or Spana, but in your browser.</p>
+</div></header>
+
+<style>
+#pick{padding-bottom:6px}
+.pkhead{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin-bottom:10px}
+.pkhead h2{margin:0}.pkhead select{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;max-width:100%}
+.pt{display:grid;grid-template-columns:repeat(18,minmax(34px,1fr));gap:3px;min-width:660px}
+.pt button{height:38px;border:1px solid var(--line);border-radius:5px;background:var(--bg);font-weight:600;font-size:15px;cursor:pointer;padding:0}
+.pt button.nm{background:var(--panel)}.pt button:hover:not(:disabled){border-color:var(--ink)}
+.pt button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pt button.cur{outline:2px solid var(--ink);outline-offset:1px}
+.pt button:disabled{opacity:.22;cursor:default}
+.oxrow{min-height:48px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:10px 0 4px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.chips button,.oxrow button{min-height:36px;padding:4px 11px;border:1px solid var(--line);border-radius:99px;background:var(--bg);cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true],.oxrow button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips small,.oxrow small{color:inherit;opacity:.65;margin-left:4px}
+.pkkey{font-size:13px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}.pkkey i{display:inline-block;width:14px;height:14px;border:1px solid var(--line);border-radius:3px;vertical-align:-2px;margin-right:5px}
+</style>
+<section class="band" id="pick"><div class="wrap">
+<div class="pkhead"><div><h2>Pick elements and ligands</h2><p class="note" style="margin:0">Click an element to add it, then click again to remove it. If it has several oxidation states in the database, pick one from the row below the table. Elements that are faded aren't in the selected database.</p></div>
+<div><label class="lbl" for="dbsel">Thermodynamic database</label><select id="dbsel"></select></div></div>
+<div class="scroll"><div class="pt" id="pt" role="group" aria-label="Periodic table"></div></div>
+<div class="pkkey"><span><i></i>metal</span><span><i style="background:var(--panel)"></i>non-metal (forms ligands)</span><span><i style="background:var(--acc);border-color:var(--acc)"></i>in your system</span></div>
+<div class="oxrow" id="oxrow" aria-live="polite"></div>
+<span class="lbl">Inorganic ligands</span><div class="chips" id="ligi"></div>
+<span class="lbl">Organic ligands</span><div class="chips" id="ligo"></div>
+</div></section>
+
+<style>
+#lab{padding-top:8px}
+.labg{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px;align-items:start}
+.ctl{background:var(--panel);border-radius:12px;padding:16px;display:grid;gap:14px}
+.ctl label,.lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.ctl input,.ctl select{width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.comp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px;gap:6px;margin-bottom:6px}
+.comp button{min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:6px;cursor:pointer}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{flex:1;min-height:40px;border:0;background:var(--bg);cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}.chk input{width:20px;height:20px;min-height:0}
+.presets{display:flex;flex-wrap:wrap;gap:6px}.presets button{font-size:13px;min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--bg);cursor:pointer}
+.plotbox{border:1px solid var(--line);border-radius:12px;padding:12px 12px 8px}
+.ptitle{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin:2px 4px 6px}.ptitle h2{font-size:clamp(20px,2.2vw,26px);margin:0}.ptitle .st{color:var(--mute);font-size:14px}
+#plot{min-height:clamp(320px,48vh,520px)}
+#plot text{font:12px "IBM Plex Sans",sans-serif;fill:var(--mute)}#plot .sl{font-weight:600;font-size:12.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 4px}.legend button{display:flex;gap:6px;align-items:center;font-size:13px;min-height:32px;padding:2px 9px;border:1px solid var(--line);border-radius:99px;background:var(--bg);cursor:pointer}.legend button[aria-pressed=false]{opacity:.4}.sw{width:14px;height:4px;border-radius:2px;display:inline-block}
+.msg{font-size:14px;color:var(--acc);margin:4px}
+.ro{margin-top:14px}.ro table,.tbl{width:100%;border-collapse:collapse;font-size:14px}.ro th,.ro td,.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.ro td.r,.tbl td.r,.tbl th.r,.ro th.r{text-align:right;white-space:nowrap}
+.ro th,.tbl th{font-weight:500;color:var(--mute);font-size:13px}
+.rohead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+@media(max-width:860px){.labg{grid-template-columns:minmax(0,1fr)}.plotcol{order:-1}}
+</style>
+<section class="band" id="lab"><div class="wrap labg">
+<aside class="ctl" aria-label="Controls">
+ <div><span class="lbl">Presets</span><div class="presets" id="presets"></div></div>
+ <div><span class="lbl">Components and totals (mol/L)</span><div id="comps"></div>
+  <datalist id="complist"></datalist>
+  <button class="btn" id="addc" style="width:100%">Add component</button></div>
+ <div><label for="xvar">x-axis</label><select id="xvar"></select></div>
+ <div class="row3"><div><label for="x0">From</label><input id="x0" inputmode="decimal"></div><div><label for="x1">To</label><input id="x1" inputmode="decimal"></div><div><label for="fixph">pH (fixed)</label><input id="fixph" inputmode="decimal"></div></div>
+ <div class="row2"><div><label for="ion">Ionic strength (M)</label><input id="ion" inputmode="decimal"></div><div><label for="temp">Temperature (°C)</label><input id="temp" inputmode="decimal"></div></div>
+ <label class="chk"><input type="checkbox" id="solids"> Allow solids to precipitate</label>
+ <div><span class="lbl">Diagram</span><div class="seg" role="group" aria-label="Diagram type"><button id="mfrac" aria-pressed="true">Fraction</button><button id="mlog" aria-pressed="false">log C</button></div></div>
+ <div class="row2"><div><label for="basis">Fraction of</label><select id="basis"></select></div><div><label for="ymin">log C floor</label><input id="ymin" inputmode="decimal"></div></div>
+ <div><label for="cmp">Compare with (dashed)</label><select id="cmp"></select></div>
+</aside>
+<div class="plotcol">
+ <div class="plotbox">
+  <div class="ptitle"><h2 id="ptitle">Speciation</h2><span class="st" id="pstat"></span></div>
+  <div class="fig" id="plot"><svg id="svg" tabindex="0" aria-label="Speciation diagram; use arrow keys to move the cursor" role="img"></svg></div>
+  <div class="legend" id="legend"></div>
+  <div class="msg" id="msg" role="status"></div>
+ </div>
+ <div class="ro">
+  <div class="rohead"><h3 id="rotitle" style="margin:0">At the cursor</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copycsv">Copy curves as CSV</button></div></div>
+  <div class="scroll"><table id="rotab"></table></div>
+  <div id="cmptab"></div>
+ </div>
+</div>
+</div></section>
+
+<style>
+#system{background:var(--panel)}
+.sys .tbl input{width:7.5em;min-height:36px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:right;font-family:"IBM Plex Mono",monospace;font-size:14px}
+.sys .tbl input.ov{border-color:var(--acc);background:var(--acc2)}
+.sys .tbl input[type=checkbox]{width:20px;height:20px;min-height:0}
+.note{color:var(--mute);font-size:14px;max-width:80ch}
+</style>
+<section class="band" id="system"><div class="wrap sys">
+<h2>Every species in your system</h2>
+<p class="note">These are all the reactions the database has that can be built from your components, H⁺ and water. Untick a species to leave it out, or type a new log K to override the database value (changed cells are highlighted). The log β column is the overall constant from your components at the current temperature: β is for forming a complex, K<sub>s</sub> is for dissolving a solid.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn" id="resetov">Reset all overrides</button><button class="btn" id="allon">Include everything</button></div>
+<div class="scroll"><table class="tbl stack" id="systab"></table></div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px 28px;counter-reset:s;padding:0;list-style:none}
+.steps li{counter-increment:s;border-top:2px solid var(--ink);padding-top:10px}.steps li h3::before{content:counter(s) ". ";color:var(--acc)}
+.steps p{margin:.3em 0;font-size:15.5px}.eq{display:block;margin:.5em 0;padding:8px 10px;background:var(--panel);border-radius:6px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;overflow-x:auto;white-space:nowrap}
+.cav{margin-top:26px;padding:16px 18px;border-left:3px solid var(--acc);background:var(--acc2);border-radius:0 8px 8px 0;max-width:900px}.cav ul{margin:.3em 0;padding-left:1.2em}
+</style>
+<section class="band" id="learn"><div class="wrap">
+<h2>How the calculation works</h2>
+<p class="note">Each point on the diagram is a separate equilibrium calculation. The steps below run again at every x value, starting from the answer at the previous point.</p>
+<ol class="steps">
+<li><h3>Pick the components</h3><p>Components are the building blocks: free metal ions and free ligands (Sn²⁺, Cl⁻, citrate³⁻…). You set their total concentrations. H⁺ is fixed by the pH on the axis, and the activity of water is taken as 1.</p></li>
+<li><h3>Collect every reaction</h3><p>The page searches the database for every aqueous species and solid that can be made only from your components, H⁺ and H₂O. If a reaction is written in terms of another species (for example Fe³⁺ defined through Fe²⁺), it follows the chain back to your components and adds up the log K values.</p></li>
+<li><h3>Mass action</h3><p>Every species concentration follows from the free component concentrations x<sub>j</sub>:</p><span class="eq">log c<sub>i</sub> = log β<sub>i</sub> + Σ ν<sub>ij</sub> log(γ<sub>j</sub>x<sub>j</sub>) − n<sub>H</sub>·pH − log γ<sub>i</sub></span><p>A hydroxo complex such as Sn₃(OH)₄²⁺ just has n<sub>H</sub> = −4.</p></li>
+<li><h3>Activity corrections</h3><p>Activity coefficients come from the Davies equation at the ionic strength you set (log γ = −A z²(√I/(1+√I) − 0.3 I)), with A depending on temperature. It works reasonably well up to about I = 0.5 M.</p></li>
+<li><h3>Temperature</h3><p>If the database gives an analytic log K(T) expression, the page uses its change from 25 °C. If it only gives ΔH, it uses van 't Hoff. If it gives neither, log K stays at its 25 °C value.</p></li>
+<li><h3>Solve the mass balances</h3><p>For each component, T<sub>j</sub> = Σ ν<sub>ij</sub> c<sub>i</sub>. The page solves for ln x<sub>j</sub> with damped Newton steps and a line search. Seen as a function of ln x, the system is the gradient of a convex function, so the solve doesn't run into the poles that make substitution methods unstable.</p><span class="eq">f(u) = Σ c<sub>i</sub>(u) − Σ T<sub>j</sub> u<sub>j</sub>,  ∇f = mass-balance error</span></li>
+<li><h3>Check the solids</h3><p>For each candidate solid the page computes the saturation index, SI = log IAP − log K<sub>s</sub>. The most supersaturated solid is added and the system is solved again with that solid held at saturation. Any solid whose amount comes out negative is removed. This repeats until every solid present has SI = 0 and every other solid has SI ≤ 0.</p></li>
+<li><h3>Move along the axis</h3><p>The page steps through pH (or log total of a component) in 200 increments, using each answer as the starting guess for the next point, and plots either the fraction of one component in each species or log C for every species.</p></li>
+</ol>
+<div class="cav"><h3>Limits to keep in mind</h3><ul>
+<li>Oxidation states are fixed: no redox, no pe or Eh axis. Sn²⁺ and Sn⁴⁺ count as separate components.</li>
+<li>Activities use Davies everywhere, even with a SIT or B-dot database. Above about 0.5 M, results will differ from PHREEQC or Spana run with SIT.</li>
+<li>Solids are equilibrium phases. Well-crystallised minerals such as hematite often win thermodynamically but form slowly. Untick them in the system table if they don't apply to your experiment.</li>
+<li>Concentrations are treated as molal ≈ molar, and gases are left out.</li>
+<li>Databases name things differently. MINTEQ v4 uses Sn(OH)₂ as the Sn(II) component, and ThermoChimie writes Sn(OH)⁺ where LLNL writes SnOH⁺. Check the component suggestions when you switch databases.</li>
+<li>None of the bundled databases has In(III). Add your own constants under <a href="#yours">Your data</a>.</li></ul></div>
+</div></section>
+
+<style>
+#database{background:var(--panel)}
+.dbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}.dbbar>div{flex:1 1 200px}.dbbar input,.dbbar select{width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.dbsum{display:flex;flex-wrap:wrap;gap:6px 26px;margin:10px 0 4px}.dbsum div{font-size:14px;color:var(--mute)}.dbsum b{display:block;font-size:24px;color:var(--ink);font-weight:600}
+.rx{font-family:"IBM Plex Mono",monospace;font-size:13px}
+</style>
+<section class="band" id="database"><div class="wrap">
+<h2>Browse the database</h2>
+<p class="note">Search by element symbol (for example <code>Sn</code>, which matches Sn but not Sb or Sm) or by part of a name (<code>Cit</code>, <code>Cl</code>, <code>OH</code>). Reactions are shown as written in the source file. Choose <em>All databases</em> to see how the same reaction is listed in different sources.</p>
+<div class="dbsum" id="dbsum"></div>
+<div class="dbbar"><div><label class="lbl" for="dbq">Search</label><input id="dbq" placeholder="Sn" autocomplete="off"></div><div><label class="lbl" for="dbw">Database</label><select id="dbw"></select></div><div><label class="lbl" for="dbk">Show</label><select id="dbk"><option value="aq">Aqueous species</option><option value="s">Solids and gases</option></select></div></div>
+<div class="scroll"><table class="tbl stack" id="dbtab"></table></div>
+<p class="note" id="dbmore"></p>
+</div></section>
+
+<style>
+.yg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}@media(max-width:820px){.yg{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:260px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:14px/1.5 "IBM Plex Mono",monospace}
+.file{display:block;margin:8px 0}
+</style>
+<section class="band" id="yours"><div class="wrap">
+<h2>Your data</h2>
+<div class="yg">
+<div>
+<p class="note">Add reactions in PHREEQC syntax. They're merged on top of whichever database is selected, and a species with the same name replaces the database entry. Any reactant the database doesn't know (In⁺³, for example) becomes a new component automatically. Put solids under a <code>PHASES</code> line. Everything you type here is saved in this browser.</p>
+<label class="lbl" for="custom">Custom reactions</label>
+<textarea id="custom" spellcheck="false" placeholder="SOLUTION_SPECIES
+In+3 + H2O = InOH+2 + H+
+    log_k  -4.0        # format example only: use your own constants
+    delta_h 0 kJ/mol
+
+PHASES
+In(OH)3(s)
+In(OH)3 + 3 H+ = In+3 + 3 H2O
+    log_k  5.0         # format example only"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn pri" id="applyc">Apply custom reactions</button><button class="btn" id="clearc">Clear</button></div>
+<p class="msg" id="cmsg"></p>
+</div>
+<div>
+<h3>Load a whole database</h3>
+<p class="note">Any PHREEQC-format <code>.dat</code> file works: Thermoddem, a newer ThermoChimie release, or your own lab file. It's read in this browser only and then appears in the database list.</p>
+<input class="file" type="file" id="upload" accept=".dat,.txt">
+<p class="msg" id="umsg"></p>
+<h3 style="margin-top:20px">Bundled databases</h3>
+<div id="dblist" class="note"></div>
+</div>
+</div>
+</div></section>
+
+<style>
+#phreeqc{background:var(--panel)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font:13px/1.5 "IBM Plex Mono",monospace;max-height:420px}
+</style>
+<section class="band" id="phreeqc"><div class="wrap">
+<h2>Take it to PHREEQC</h2>
+<p class="note">To check a result or go further (Pitzer or SIT activities, redox, gases, titrations, kinetics), copy this input file and run it in PHREEQC with the same database file. It sets up one solution per pH step and writes molalities and saturation indices to a CSV file. PHREEQC calculates ionic strength from the full composition, so expect small differences from the plot above.</p>
+<div style="display:flex;gap:8px;margin:10px 0"><button class="btn pri" id="copyphr">Copy PHREEQC input</button><span class="msg" id="pmsg"></span></div>
+<pre id="phr"></pre>
+</div></section>
+
+<style>
+footer{font-size:14px;color:var(--mute)}footer p{max-width:90ch}
+</style>
+<footer class="band"><div class="wrap">
+<p>The thermodynamic data are the database files distributed with USGS PHREEQC (public domain): ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat; from the EQ3/6 data set), MINTEQA2 v4 (minteq.v4.dat), WATEQ4F (wateq4f.dat) and the PHREEQC default (phreeqc.dat). Values are shown as they appear in those files. Check critical constants against the original compilations before publishing, for example Baes &amp; Mesmer, NEA-TDB or the IUPAC stability-constants database. The solver is a simple teaching implementation, not a validated code.</p>
+</div></footer>
+
+<script>
+/* ===== Speciation core: PHREEQC .dat parser + equilibrium solver ===== */
+const KW=new Set(['SOLUTION_MASTER_SPECIES','SOLUTION_SPECIES','PHASES','EXCHANGE_MASTER_SPECIES','EXCHANGE_SPECIES','SURFACE_MASTER_SPECIES','SURFACE_SPECIES','RATES','END','LLNL_AQUEOUS_MODEL_PARAMETERS','NAMED_EXPRESSIONS','SIT','PITZER','GAS_BINARY_PARAMETERS','MEAN_GAMMAS','ISOTOPES','CALCULATE_VALUES','ISOTOPE_RATIOS','ISOTOPE_ALPHAS','SOLID_SOLUTIONS','KINETICS','TITLE','DATABASE','SOLUTION','EQUILIBRIUM_PHASES','SELECTED_OUTPUT','USER_PUNCH','PRINT','KNOBS','INCLUDE$','NAMED_EXPRESSIONS']);
+const SPECIAL=new Set(['H+','H2O','e-']);
+function chargeOf(n){
+  if(n==='e-')return -1;
+  const m=n.match(/([+-]+)(\d*\.?\d*)$/);if(!m)return 0;
+  const sg=m[1][m[1].length-1]==='+'?1:-1;
+  return m[2]?sg*parseFloat(m[2]):sg*m[1].length;
+}
+function parseSide(str){
+  const out=[];str=' '+str.trim();
+  const parts=str.split(/\s+(?=[+-]\s)/);
+  for(let p of parts){
+    p=p.trim();if(!p)continue;let sign=1;
+    if(/^[+-]\s/.test(p)){sign=p[0]==='-'?-1:1;p=p.slice(1).trim();}
+    const m=p.match(/^(\d*\.?\d+(?:[eE][-+]?\d+)?)?\s*(\S+)$/);if(!m)return null;
+    out.push([m[2],sign*(m[1]?parseFloat(m[1]):1)]);
+  }
+  return out;
+}
+function parseDat(text,src){
+  const db={src,masters:{},defs:{},phases:{},order:[]};
+  let block='SOLUTION_SPECIES',cur=null,curPhase=null,pendingName=null;
+  for(let raw of text.split(/\r?\n/)){
+    let line=raw.replace(/#.*/,'').replace(/\t/g,' ').trim();if(!line)continue;
+    const first=line.split(/\s+/)[0];
+    if(KW.has(first)){block=first.toUpperCase();cur=null;curPhase=null;pendingName=null;continue;}
+    if(block==='SOLUTION_MASTER_SPECIES'){
+      const t=line.split(/\s+/);if(t.length<2||t[0]==='Alkalinity'||t[0]==='E')continue;
+      const el=t[0],m=t[1];if(SPECIAL.has(m))continue;
+      if(!db.masters[m]||/\(/.test(el))db.masters[m]=el;continue;
+    }
+    if(block==='SOLUTION_SPECIES'||block==='PHASES'){
+      if(line.includes('=')&&!/^-[a-zA-Z]/.test(line)){
+        const [l,r]=line.split('=');const L=parseSide(l),R=parseSide(r);if(!L||!R||!L.length||!R.length){cur=null;continue;}
+        if(block==='SOLUTION_SPECIES'){
+          const [s,cs]=R[0];const terms={};
+          for(const [n,c] of L)terms[n]=(terms[n]||0)+c/cs;
+          for(const [n,c] of R.slice(1))terms[n]=(terms[n]||0)-c/cs;
+          delete terms[s];
+          cur={name:s,terms,logk:0,dh:null,an:null,rx:line,div:cs,skip:false,src};
+          const ident=Object.keys(terms).length===0;
+          if(ident){cur.ident=true;}
+          if(!db.defs[s]||!ident)db.defs[s]=cur;if(!db.order.includes(s))db.order.push(s);
+        }else{
+          const [f,cf]=L[0];const terms={};
+          for(const [n,c] of R)terms[n]=(terms[n]||0)+c/cf;
+          for(const [n,c] of L.slice(1))terms[n]=(terms[n]||0)-c/cf;
+          const name=pendingName||f;pendingName=null;
+          cur={name,formula:f,terms,logk:0,dh:null,an:null,rx:line,div:cf,src,phase:true};
+          db.phases[name]=cur;
+        }
+        continue;
+      }
+      if(/^-[a-zA-Z]/.test(line)||/^(log_?k|delta_?h|analytic|analytical_expression|a_e|gamma|llnl_gamma|mass_balance|no_check|vm|dw|add_logk|add_constant|t_c|p_c|omega|millero|erm_ddl|co2_llnl_gamma|activity_water|tracer_diffusion|dh)\b/i.test(line)){
+        if(!cur)continue;const t=line.split(/\s+/);const k=t[0].replace(/^-+/,'').toLowerCase();
+        if(k==='log_k'||k==='logk'){cur.logk=parseFloat(t[1])/(cur.div||1);}
+        else if(k==='delta_h'||k==='deltah'||k==='dh'){let v=parseFloat(t[1]);const u=(t[2]||'').toLowerCase();if(u.startsWith('kcal'))v*=4.184;else if(u.startsWith('cal'))v*=0.004184;else if(u.startsWith('j'))v/=1000;cur.dh=v/(cur.div||1);}
+        else if(k.startsWith('analytic')||k==='a_e'){const a=t.slice(1).map(Number).filter(x=>!isNaN(x));while(a.length<6)a.push(0);if(a.some(x=>x!==0))cur.an=a.map(x=>x/(cur.div||1));}
+        else if(k==='add_logk'||k==='add_constant'){cur.skip=true;}
+        continue;
+      }
+      if(block==='PHASES'){pendingName=line.split(/\s+/)[0];cur=null;}
+    }
+  }
+  return db;
+}
+function anK(a,T){return a[0]+a[1]*T+a[2]/T+a[3]*Math.log10(T)+a[4]/(T*T)+a[5]*T*T;}
+function logkT(d,tC){
+  if(Math.abs(tC-25)<1e-9)return d.logk;const T=tC+273.15;
+  if(d.an)return d.logk+anK(d.an,T)-anK(d.an,298.15);
+  if(d.dh)return d.logk-d.dh/(0.0083144626*Math.LN10)*(1/T-1/298.15);
+  return d.logk;
+}
+/* merge databases: later ones override */
+function mergeDb(dbs){
+  const out={src:dbs.map(d=>d.src).join('+'),masters:{},defs:{},phases:{},order:[]};
+  for(const d of dbs){Object.assign(out.masters,d.masters);for(const k of d.order)if(!out.order.includes(k))out.order.push(k);
+    for(const [k,v] of Object.entries(d.defs))if(!out.defs[k]||!v.ident)out.defs[k]=v;Object.assign(out.phases,d.phases);}
+  return out;
+}
+/* expand a species into components; returns {st:{comp:coef}, chain:{def:mult}} or null */
+function isMaster(db,n){return !!db.masters[n]||(db.defs[n]&&db.defs[n].ident)||!db.defs[n];}
+function expand(db,name,depth=0,memo={}){
+  if(memo[name])return memo[name];
+  if(depth>12)return null;
+  if(SPECIAL.has(name))return {st:{[name]:1},chain:{}};
+  if(isMaster(db,name))return {st:{[name]:1},chain:{}};
+  const d=db.defs[name];if(d.skip)return null;
+  const st={},chain={[name]:1};
+  for(const [k,c] of Object.entries(d.terms)){
+    const e=expand(db,k,depth+1,memo);if(!e)return null;
+    for(const [a,b] of Object.entries(e.st))st[a]=(st[a]||0)+c*b;
+    for(const [a,b] of Object.entries(e.chain))chain[a]=(chain[a]||0)+c*b;
+  }
+  for(const k in st)if(Math.abs(st[k])<1e-12)delete st[k];
+  return memo[name]={st,chain};
+}
+function expandPhase(db,p,memo){
+  const st={},chain={};
+  for(const [k,c] of Object.entries(p.terms)){
+    const e=expand(db,k,0,memo);if(!e)return null;
+    for(const [a,b] of Object.entries(e.st))st[a]=(st[a]||0)+c*b;
+    for(const [a,b] of Object.entries(e.chain))chain[a]=(chain[a]||0)+c*b;
+  }
+  for(const k in st)if(Math.abs(st[k])<1e-12)delete st[k];
+  return {st,chain};
+}
+const REDOX=new Set(['e-','O2','H2','O2(aq)','H2(aq)']);
+/* list all components (masters) that can be selected */
+function componentList(db){
+  const set=new Set();
+  for(const m of Object.keys(db.masters))if(!SPECIAL.has(m)&&!REDOX.has(m))set.add(m);
+  return [...set].sort();
+}
+/* build the system for chosen components */
+function buildSystem(db,comps,opts={}){
+  const memo={},C=comps.map(c=>c.name),cs=new Set(C);
+  const okKey=k=>cs.has(k)||k==='H+'||k==='H2O';
+  const species=[],solids=[],excluded=opts.excluded||new Set();
+  const seen=new Set();
+  for(const name of db.order.concat(C)){
+    if(seen.has(name))continue;seen.add(name);
+    if(excluded.has(name))continue;
+    const e=expand(db,name,0,memo);if(!e)continue;
+    const keys=Object.keys(e.st);
+    if(!keys.every(okKey))continue;
+    if(!C.some(c=>e.st[c]))if(name!=='OH-')continue;
+    if(isMaster(db,name)&&!cs.has(name))continue;
+    species.push({name,nu:C.map(c=>e.st[c]||0),nuH:e.st['H+']||0,z:chargeOf(name),chain:e.chain});
+  }
+  if(opts.solids!==false)for(const [name,p] of Object.entries(db.phases)){
+    if(/\(g\)$/i.test(name)||/\(g\)$/i.test(p.formula))continue;if(excluded.has('s:'+name))continue;
+    const e=expandPhase(db,p,memo);if(!e)continue;
+    if(!Object.keys(e.st).every(okKey))continue;if(!C.some(c=>e.st[c]))continue;
+    const ch=Object.assign({},e.chain);
+    solids.push({name,formula:p.formula,nu:C.map(c=>e.st[c]||0),nuH:e.st['H+']||0,chain:ch,phase:p});
+  }
+  return {C,species,solids};
+}
+function sysLogK(db,sys,tC,overrides={}){
+  const k=chain=>{let s=0;for(const [d,m] of Object.entries(chain)){const dd=db.defs[d];s+=m*(overrides[d]!==undefined&&Math.abs(tC-25)<1e-9?overrides[d]:(overrides[d]!==undefined?overrides[d]-dd.logk+logkT(dd,tC):logkT(dd,tC)));}return s;};
+  for(const s of sys.species)s.lk=k(s.chain);
+  for(const s of sys.solids){const p=s.phase;let v=overrides['s:'+s.name]!==undefined?overrides['s:'+s.name]:logkT(p,tC);v+=k(s.chain);s.lk=v;}
+}
+function davA(t){const T=[[0,.4918],[25,.5085],[50,.5319],[75,.5598],[100,.5995],[150,.7],[300,1.2]];for(let i=1;i<T.length;i++)if(t<=T[i][0]){const [a,b]=T[i-1],[c,d]=T[i];return b+(d-b)*(t-a)/(c-a);}return 1.2;}
+function lgGamma(z,I,t){if(!z||!I)return 0;const s=Math.sqrt(I);return -davA(t)*z*z*(s/(1+s)-0.3*I);}
+function solveLin(M,b){
+  const n=b.length;const A=M.map((r,i)=>r.concat([b[i]]));
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+    if(Math.abs(A[p][c])<1e-300)return null;[A[c],A[p]]=[A[p],A[c]];
+    for(let r=c+1;r<n;r++){const f=A[r][c]/A[c][c];if(f)for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k];}}
+  const x=new Array(n);for(let r=n-1;r>=0;r--){let s=A[r][n];for(let k=r+1;k<n;k++)s-=A[r][k]*x[k];x[r]=s/A[r][r];}
+  return x.every(isFinite)?x:null;
+}
+/* one equilibrium point. T: totals; pH; returns {c, n, u, act} */
+function equil(sys,T,pH,I,tC,guess){
+  const m=sys.C.length,LN=Math.LN10;
+  const gC=sys.C.map((c)=>lgGamma(chargeOf(c),I,tC));
+  const sp=sys.species,so=sys.solids;
+  const b=sp.map(s=>LN*(s.lk+s.nu.reduce((a,v,j)=>a+v*gC[j],0)-s.nuH*pH-lgGamma(s.z,I,tC)));
+  const d=so.map(s=>LN*(s.lk+s.nuH*pH-s.nu.reduce((a,v,j)=>a+v*gC[j],0)));
+  const active=[j=>0];active.length=0;
+  let u=guess&&guess.u?guess.u.slice():T.map(t=>Math.log(Math.max(t,1e-30)));
+  let A=guess&&guess.A?guess.A.filter(i=>i<so.length):[];let n=A.map(()=>0);
+  const conc=u=>b.map((bi,i)=>{let e=bi;for(let j=0;j<m;j++)e+=sp[i].nu[j]*u[j];return Math.exp(Math.min(e,600));});
+  const resid=(u,n,A)=>{const c=conc(u);const g=T.map((t,j)=>{let s=-t;for(let i=0;i<sp.length;i++)s+=sp[i].nu[j]*c[i];A.forEach((s2,k)=>{s+=so[s2].nu[j]*n[k];});return s;});
+    const h=A.map(s2=>{let v=-d[s2];for(let j=0;j<m;j++)v+=so[s2].nu[j]*u[j];return v;});return {c,g,h};};
+  const norm=(r)=>Math.max(...r.g.map((g,j)=>Math.abs(g)/T[j]),...r.h.map(Math.abs),0);
+  const newton=(A)=>{
+    let n=A.map((s,k)=>(guess&&guess.nmap&&guess.nmap[s])||0);
+    let r=resid(u,n,A),nr=norm(r);
+    for(let it=0;it<300&&nr>1e-11;it++){
+      const N=m+A.length,J=[...Array(N)].map(()=>new Array(N).fill(0)),rhs=new Array(N);
+      for(let j=0;j<m;j++){const sc=T[j];for(let k=0;k<m;k++){let s=0;for(let i=0;i<sp.length;i++)if(sp[i].nu[j]&&sp[i].nu[k])s+=sp[i].nu[j]*sp[i].nu[k]*r.c[i];J[j][k]=s/sc;}
+        A.forEach((s2,q)=>{J[j][m+q]=so[s2].nu[j]/sc;});rhs[j]=-r.g[j]/sc;}
+      A.forEach((s2,q)=>{for(let k=0;k<m;k++)J[m+q][k]=so[s2].nu[k];rhs[m+q]=-r.h[q];});
+      const dx=solveLin(J,rhs);if(!dx)return null;
+      let mx=0;for(let j=0;j<m;j++)mx=Math.max(mx,Math.abs(dx[j]));let t=mx>4?4/mx:1;
+      let ok=false;
+      for(let bt=0;bt<40;bt++){const u2=u.map((v,j)=>v+t*dx[j]),n2=n.map((v,q)=>v+t*dx[m+q]);const r2=resid(u2,n2,A),n2r=norm(r2);
+        if(isFinite(n2r)&&(n2r<nr*(1-1e-4*t)||n2r<1e-11)){u=u2;n=n2;r=r2;nr=n2r;ok=true;break;}t/=2;}
+      if(!ok)break;
+    }
+    return nr<1e-8?{u:u.slice(),n,r}:null;
+  };
+  let res=null;const tried=new Set();
+  for(let loop=0;loop<30;loop++){
+    const u0=u.slice();res=newton(A);
+    if(!res){u=u0;if(A.length){A.pop();u=T.map(t=>Math.log(t));continue;}return null;}
+    u=res.u;
+    let mi=-1,mv=-1e-12*Math.max(...T);res.n.forEach((v,q)=>{if(v<mv){mv=v;mi=q;}});
+    if(mi>=0){A=A.filter((_,q)=>q!==mi);continue;}
+    let best=-1,bv=1e-7;
+    if(A.length<m)so.forEach((s,q)=>{if(A.includes(q)||tried.has(q+':'+A.join(',')))return;let v=-d[q];for(let j=0;j<m;j++)v+=s.nu[j]*u[j];if(v>bv){bv=v;best=q;}});
+    if(best<0)break;tried.add(best+':'+A.join(','));A=A.concat([best]);
+  }
+  if(!res)return null;
+  const nmap={};A.forEach((s,q)=>nmap[s]=res.n[q]);
+  const SI=so.map((s,q)=>{let v=-d[q];for(let j=0;j<m;j++)v+=s.nu[j]*u[j];return v/LN;});
+  return {u,A,nmap,c:res.r.c,SI};
+}
+/* sweep: xvar = 'pH' or component index */
+function sweep(sys,opt){
+  const {T,pH,I,tC,x0,x1,steps,xvar}=opt;const out=[];let g=null;
+  for(let k=0;k<=steps;k++){
+    const x=x0+(x1-x0)*k/steps;const TT=T.slice();let p=pH;
+    if(xvar==='pH')p=x;else TT[xvar]=Math.pow(10,x);
+    const r=equil(sys,TT,p,I,tC,g);
+    if(r){g={u:r.u,A:r.A,nmap:r.nmap};out.push({x,T:TT,c:r.c,n:r.nmap,SI:r.SI});}else{g=null;out.push({x,T:TT,c:null});}
+  }
+  return out;
+}
+if(typeof module!=='undefined')module.exports={parseDat,mergeDb,componentList,buildSystem,sysLogK,equil,sweep,chargeOf,expand,logkT};
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL=['#2a6fdb','#d9381e','#15966e','#9b4fc2','#c98a00','#0b8ea0','#8a5a35','#d4357a','#5c7f1c','#5757d1','#c25a00','#6b7280','#00a3c4','#a3367a','#3f8f3f','#7d6bd6'];
+const DBS=[
+ {id:'sit',file:'db/sit.json',label:'ThermoChimie / SIT (sit.dat)'},
+ {id:'llnl',file:'db/llnl.json',label:'LLNL (llnl.dat)'},
+ {id:'minteq.v4',file:'db/minteq.v4.json',label:'MINTEQA2 v4 (minteq.v4.dat)'},
+ {id:'wateq4f',file:'db/wateq4f.json',label:'WATEQ4F (wateq4f.dat)'},
+ {id:'phreeqc',file:'db/phreeqc.json',label:'PHREEQC default (phreeqc.dat)'}];
+const PRESETS=[
+ {n:'SnCl₂ 0.1 M',db:'sit',c:[['Sn+2',0.1],['Cl-',0.2]]},
+ {n:'Sn(II) + citrate',db:'sit',c:[['Sn+2',0.01],['Cit-3',0.02]]},
+ {n:'Fe(III) + EDTA',db:'sit',c:[['Fe+3',0.001],['Edta-4',0.001]]},
+ {n:'Al + F',db:'wateq4f',c:[['Al+3',1e-4],['F-',1e-3]]},
+ {n:'Uranyl + carbonate',db:'llnl',c:[['UO2+2',1e-5],['HCO3-',2e-3]]},
+ {n:'Cu(II) + ammonia',db:'minteq.v4',c:[['Cu+2',1e-4],['NH4+',0.05]]}];
+const KEY='specLive.v1';
+let S={db:'sit',comps:[{name:'Sn+2',T:0.1},{name:'Cl-',T:0.2}],xvar:'pH',pr:[0,14],lr:[-6,0],pH:7,I:0,t:25,solids:true,mode:'frac',basis:0,ymin:-10,cmp:'',ov:{},ex:[],hid:[],custom:'',cur:0.5};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const PARSED={};let UP=[];
+function fromJson(j,id){const db={src:id,masters:j.masters,order:j.order,defs:{},phases:{}};
+ const un=(o,ph)=>({name:o.n,rx:o.rx,terms:o.t,logk:o.k,dh:o.h??null,an:o.a||null,ident:!!o.i,skip:!!o.x,formula:o.f,src:id,phase:ph});
+ for(const o of j.defs)db.defs[o.n]=un(o,false);for(const o of j.phases)db.phases[o.n]=un(o,true);return db;}
+async function getParsed(id,quiet){
+ if(PARSED[id])return PARSED[id];const d=DBS.find(x=>x.id===id)||UP.find(x=>x.id===id);if(!d)throw new Error('unknown database '+id);
+ if(d.text)return PARSED[id]=parseDat(d.text,id);
+ if(!quiet)$('pstat').textContent='Loading '+d.label+'…';
+ const r=await fetch(d.file);if(!r.ok)throw new Error('could not load '+d.file);return PARSED[id]=fromJson(await r.json(),id);
+}
+let CUST=null;
+function customDb(){
+ if(CUST&&CUST.text===S.custom)return CUST.db;
+ const db=parseDat(S.custom||'','custom');CUST={text:S.custom,db};return db;
+}
+async function getDb(id){
+ const base=await getParsed(id);if(!S.custom.trim())return base;
+ const m=mergeDb([base,customDb()]);
+ for(const d of Object.values(customDb().defs).concat(Object.values(customDb().phases)))for(const k of Object.keys(d.terms))
+  if(!m.defs[k]&&!['H+','H2O','e-'].includes(k))m.masters[k]=m.masters[k]||k.replace(/[+-]\d*$/,'');
+ for(const d of Object.values(customDb().defs))if(d.ident)m.masters[d.name]=m.masters[d.name]||d.name;
+ return m;
+}
+const dbLabel=id=>(DBS.find(x=>x.id===id)||UP.find(x=>x.id===id)||{label:id}).label;
+const fmt=(v,d=2)=>v==null||!isFinite(v)?'–':(+v).toFixed(d);
+const fsci=v=>!isFinite(v)?'–':v===0?'0':Math.abs(v)>=0.01&&Math.abs(v)<1e4?(+v).toPrecision(3):v.toExponential(2);
+const pn=s=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v:null;};
+const sub=n=>esc(n);
+
+/* ---------- controls ---------- */
+function fillDbSelects(){
+ const all=DBS.concat(UP);
+ $('dbsel').innerHTML=all.map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('');$('dbsel').value=S.db;
+ $('cmp').innerHTML='<option value="">Nothing</option>'+all.filter(d=>d.id!==S.db).map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('');$('cmp').value=S.cmp;
+ $('dbw').innerHTML='<option value="*">All databases</option>'+all.map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('');if(!$('dbw').dataset.set){$('dbw').value=S.db;$('dbw').dataset.set=1;}
+}
+function renderComps(){
+ $('comps').innerHTML=S.comps.map((c,i)=>`<div class="comp"><input aria-label="Component ${i+1}" list="complist" data-i="${i}" data-k="name" value="${esc(c.name)}" autocomplete="off" spellcheck="false"><input aria-label="Total of component ${i+1} (mol/L)" data-i="${i}" data-k="T" value="${esc(fsci(c.T))}" inputmode="decimal"><button data-del="${i}" aria-label="Remove ${esc(c.name)}" title="Remove">×</button></div>`).join('');
+ $('xvar').innerHTML='<option value="pH">pH</option>'+S.comps.map((c,i)=>`<option value="${i}">log total ${esc(c.name)}</option>`).join('');
+ $('xvar').value=String(S.xvar);
+ $('basis').innerHTML=S.comps.map((c,i)=>`<option value="${i}">${esc(c.name)}</option>`).join('');$('basis').value=String(Math.min(S.basis,S.comps.length-1));
+}
+function syncInputs(){
+ const r=S.xvar==='pH'?S.pr:S.lr;$('x0').value=r[0];$('x1').value=r[1];$('fixph').value=S.pH;$('fixph').disabled=S.xvar==='pH';
+ $('ion').value=S.I;$('temp').value=S.t;$('solids').checked=S.solids;$('ymin').value=S.ymin;
+ $('mfrac').setAttribute('aria-pressed',S.mode==='frac');$('mlog').setAttribute('aria-pressed',S.mode==='log');
+ $('basis').disabled=S.mode!=='frac';$('ymin').disabled=S.mode!=='log';
+ $('custom').value=S.custom;
+}
+$('presets').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}">${esc(p.n)}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS[b.dataset.p];
+ S.db=p.db;S.comps=p.c.map(([n,T])=>({name:n,T}));S.xvar='pH';S.pr=[0,14];S.basis=0;S.ov={};S.ex=[];S.hid=[];S.cmp='';S.cur=0.5;fillDbSelects();renderComps();syncInputs();go();});
+$('comps').addEventListener('change',e=>{const t=e.target;if(t.dataset.i==null)return;const c=S.comps[+t.dataset.i];
+ if(t.dataset.k==='name')c.name=t.value.trim();else{const v=pn(t.value);if(v!=null&&v>0)c.T=v;else t.value=fsci(c.T);}renderComps();go();});
+$('comps').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||S.comps.length<2)return;S.comps.splice(+b.dataset.del,1);if(S.xvar!=='pH')S.xvar='pH';S.basis=0;renderComps();syncInputs();go();});
+$('addc').addEventListener('click',()=>{S.comps.push({name:'',T:0.01});renderComps();const ins=$('comps').querySelectorAll('input[data-k=name]');ins[ins.length-1].focus();});
+$('dbsel').addEventListener('change',async()=>{const from=DB;S.db=$('dbsel').value;S.ov={};S.ex=[];if(S.cmp===S.db)S.cmp='';fillDbSelects();
+ try{const to=await getDb(S.db);const r=mapComps(from,to,S.comps);S.comps=r.out;renderComps();go().then(()=>{if(r.notes.length)$('msg').textContent='Translated for this database: '+r.notes.join('; ')+'. '+$('msg').textContent;});}catch(e){go();}});
+$('cmp').addEventListener('change',()=>{S.cmp=$('cmp').value;go();});
+$('xvar').addEventListener('change',()=>{S.xvar=$('xvar').value==='pH'?'pH':+$('xvar').value;syncInputs();go();});
+const numIn=(id,f)=>$(id).addEventListener('change',()=>{const v=pn($(id).value);if(v!=null)f(v);syncInputs();go();});
+numIn('x0',v=>{(S.xvar==='pH'?S.pr:S.lr)[0]=v;});numIn('x1',v=>{(S.xvar==='pH'?S.pr:S.lr)[1]=v;});
+numIn('fixph',v=>S.pH=v);numIn('ion',v=>S.I=Math.max(0,Math.min(v,3)));numIn('temp',v=>S.t=Math.max(0,Math.min(v,300)));
+numIn('ymin',v=>S.ymin=Math.min(-1,Math.max(-30,v)));
+$('solids').addEventListener('change',()=>{S.solids=$('solids').checked;go();});
+$('mfrac').addEventListener('click',()=>{S.mode='frac';syncInputs();draw();});$('mlog').addEventListener('click',()=>{S.mode='log';syncInputs();draw();});
+$('basis').addEventListener('change',()=>{S.basis=+$('basis').value;draw();});
+
+
+/* ---------- periodic table & ligand picker ---------- */
+const PT=[['H',1,1],['He',1,18]];
+[['Li Be',2,1],['B C N O F Ne',2,13],['Na Mg',3,1],['Al Si P S Cl Ar',3,13],['K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr',4,1],['Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe',5,1],['Cs Ba La',6,1],['Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn',6,4],['Fr Ra Ac',7,1],['Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu',9,4],['Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr',10,4]]
+ .forEach(([str,r,c0])=>str.split(' ').forEach((e,i)=>PT.push([e,r,c0+i])));
+const ELS=new Set(PT.map(p=>p[0]));
+const NONMET=new Set('H He B C N O F Ne Si P S Cl Ar As Se Br Kr Te I Xe At Rn'.split(' '));
+const SKIP=new Set(['H+','H2O','e-','O2','H2','N2','He','Ne','Ar','Kr','Xe','Rn','Cl2','Br2','Br3-','I3-','CH4','C2H6','C2H4','CO','AsH3','PH4+','BH4-','N3-','Hg','Ethylene','Dom_a','Dom_b','Dom_c']);
+function elInfo(db,m){const lab=db.masters[m]||m;const r=lab.match(/^([A-Z][a-z]?)(?:\(([+-]?\d+)\))?$/);
+ if(r&&ELS.has(r[1]))return {sym:r[1],ox:r[2]!=null?+r[2]:null,lab};return {sym:null,ox:null,lab};}
+function groups(db){
+ const byEl={},inorg=[],org=[];
+ for(const m of componentList(db)){if(SKIP.has(m))continue;const i=elInfo(db,m);
+  if(i.sym){(byEl[i.sym]=byEl[i.sym]||[]).push({m,...i});if(NONMET.has(i.sym)&&(chargeOf(m)<=0||m==='NH4+'))inorg.push({m,...i});}
+  else org.push({m,...i});}
+ return {byEl,inorg:inorg.sort((a,b)=>a.m.localeCompare(b.m)),org:org.sort((a,b)=>a.m.localeCompare(b.m))};
+}
+const inSys=m=>S.comps.some(c=>c.name===m);
+function toggleComp(m,isLig){
+ const i=S.comps.findIndex(c=>c.name===m);
+ if(i>=0){if(S.comps.length<2)return;S.comps.splice(i,1);if(S.xvar!=='pH'){S.xvar='pH';}S.basis=Math.min(S.basis,S.comps.length-1);}
+ else{if(S.comps.length>=8){$('msg').textContent='Up to 8 components at a time.';return;}S.comps=S.comps.filter(c=>c.name);S.comps.push({name:m,T:isLig?0.01:0.001});}
+ S.ov={};renderComps();syncInputs();go();
+}
+let G=null;
+function renderPicker(){
+ if(!DB)return;G=groups(DB);
+ $('pt').innerHTML=PT.map(([e,r,c])=>{const ms=G.byEl[e]||[];const on=ms.some(x=>inSys(x.m));
+  return `<button data-el="${e}" style="grid-row:${r};grid-column:${c}" class="${NONMET.has(e)?'nm':''} ${S.pickEl===e?'cur':''}" aria-pressed="${on}" ${ms.length?'':'disabled'} title="${e}${ms.length?': '+esc(ms.map(x=>x.m).join(', ')):' (not in this database)'}">${e}</button>`;}).join('')+'<div style="grid-row:8;grid-column:1/-1;height:6px"></div>';
+ const ms=S.pickEl&&G.byEl[S.pickEl];
+ $('oxrow').innerHTML=ms?`<span><b>${esc(S.pickEl)}</b> in ${esc(dbLabel(S.db))}:</span>`+ms.map(x=>`<button data-m="${esc(x.m)}" aria-pressed="${inSys(x.m)}">${esc(x.m)}<small>${esc(x.ox!=null?'ox. '+(x.ox>0?'+':'')+x.ox:x.lab)}</small></button>`).join(''):'<span class="note">Click an element to see the species the database uses for it.</span>';
+ const chip=x=>`<button data-m="${esc(x.m)}" data-lig="1" aria-pressed="${inSys(x.m)}" title="${esc(x.lab)}">${esc(x.m)}${x.sym?`<small>${esc(x.lab)}</small>`:''}</button>`;
+ $('ligi').innerHTML=G.inorg.map(chip).join('');$('ligo').innerHTML=G.org.length?G.org.map(chip).join(''):'<span class="note">None in this database.</span>';
+}
+$('pt').addEventListener('click',e=>{const b=e.target.closest('[data-el]');if(!b||b.disabled)return;const el=b.dataset.el;S.pickEl=el;const ms=G.byEl[el]||[];
+ if(ms.length===1)toggleComp(ms[0].m,NONMET.has(el));else renderPicker();});
+$('oxrow').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)toggleComp(b.dataset.m,NONMET.has(S.pickEl));});
+for(const id of ['ligi','ligo'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)toggleComp(b.dataset.m,true);});
+/* translate components between databases by element + oxidation state */
+function mapComps(from,to,comps){
+ const known=new Set(componentList(to)),notes=[];
+ const out=comps.map(c=>{if(known.has(c.name)||!from)return c;const i=elInfo(from,c.name);
+  if(!i.sym){const la=i.lab.toLowerCase().replace(/[^a-z]/g,'');if(la.length<2)return c;
+   const oc=componentList(to).filter(m=>{const j=elInfo(to,m);if(j.sym)return false;const lb=j.lab.toLowerCase().replace(/[^a-z]/g,'');return lb.length>=2&&(la.startsWith(lb)||lb.startsWith(la));});
+   const pk=oc.find(m=>chargeOf(m)===chargeOf(c.name))||oc[0];if(pk){notes.push(`${c.name} → ${pk}`);return {...c,name:pk};}notes.push(`${c.name} has no match`);return c;}
+  const cand=componentList(to).filter(m=>elInfo(to,m).sym===i.sym&&!SKIP.has(m));
+  let pick=cand.find(m=>i.ox!=null&&elInfo(to,m).ox===i.ox)||(cand.length===1?cand[0]:null);
+  if(!pick&&i.ox==null){const z=chargeOf(c.name);pick=cand.find(m=>chargeOf(m)===z);}
+  if(pick){notes.push(`${c.name} → ${pick}`);return {...c,name:pick};}
+  notes.push(`${c.name} has no match (${i.sym} here: ${cand.join(', ')||'none'})`);return c;});
+ return {out,notes};
+}
+/* ---------- compute ---------- */
+let SYS=null,RES=null,SYS2=null,RES2=null,DB=null,DB2=null,COL={},job=0;
+function xRange(){return S.xvar==='pH'?S.pr:S.lr;}
+async function go(){
+ const my=++job;save();$('msg').textContent='';
+ try{
+  DB=await getDb(S.db);if(my!==job)return;
+  renderPicker();
+  const known=new Set(componentList(DB));$('complist').innerHTML=[...known].map(n=>`<option value="${esc(n)}">`).join('');
+  const bad=S.comps.filter(c=>c.name&&!known.has(c.name));
+  const comps=S.comps.filter(c=>known.has(c.name));
+  if(bad.length)$('msg').textContent=`Not a component in ${dbLabel(S.db)}: ${bad.map(c=>c.name||'(empty)').join(', ')}. Pick a name from the suggestions, or add it under Your data.`;
+  if(!comps.length){SYS=null;RES=null;draw();renderSys();renderPhr();return;}
+  const ex=new Set(S.ex);
+  SYS=buildSystem(DB,comps,{solids:S.solids,excluded:ex});sysLogK(DB,SYS,S.t,S.ov);
+  SYS.idx=S.comps.map(c=>comps.indexOf(c));
+  const [a,b]=xRange();const xv=S.xvar==='pH'?'pH':SYS.idx[S.xvar];
+  $('pstat').textContent='Solving…';await new Promise(r=>setTimeout(r,0));if(my!==job)return;
+  RES=sweep(SYS,{T:comps.map(c=>c.T),pH:S.pH,I:S.I,tC:S.t,x0:a,x1:b,steps:200,xvar:xv<0?'pH':xv});
+  COL={};SYS.species.forEach((s,i)=>COL[s.name]=PAL[i%PAL.length]);SYS.solids.forEach((s,i)=>COL['s:'+s.name]=PAL[(i+5)%PAL.length]);
+  SYS2=null;RES2=null;
+  if(S.cmp){DB2=await getDb(S.cmp);if(my!==job)return;const k2=new Set(componentList(DB2));const mp=mapComps(DB,DB2,comps);const c2=mp.out.filter(c=>k2.has(c.name));if(mp.notes.length&&c2.length===comps.length)$('msg').textContent+=` Compared using ${mp.notes.join('; ')}.`;
+   if(c2.length===comps.length){SYS2=buildSystem(DB2,c2,{solids:S.solids});sysLogK(DB2,SYS2,S.t,{});RES2=sweep(SYS2,{T:c2.map(c=>c.T),pH:S.pH,I:S.I,tC:S.t,x0:a,x1:b,steps:200,xvar:xv<0?'pH':xv});}
+   else $('msg').textContent+=` ${dbLabel(S.cmp)} has no match for ${mp.out.filter(c=>!k2.has(c.name)).map(c=>c.name).join(', ')}, so there is nothing to compare.`;}
+  const nf=RES.filter(p=>!p.c).length;if(nf)$('msg').textContent+=` The solver failed at ${nf} of ${RES.length} points (left as gaps).`;
+  $('pstat').textContent=`${dbLabel(S.db)} · ${SYS.species.length} aqueous species · ${SYS.solids.length} candidate solids · I = ${S.I} M · ${S.t} °C`;
+  draw();renderSys();renderPhr();renderPicker();
+ }catch(err){$('msg').textContent='Error: '+err.message;$('pstat').textContent='';}
+}
+
+/* ---------- plot ---------- */
+const svg=$('svg');
+function series(sys,res){
+ if(!sys||!res)return [];const out=[],m=sys.C.length;const bj=S.mode==='frac'?sys.idx?.[S.basis]??S.basis:0;
+ sys.species.forEach((s,i)=>{
+  let y;if(S.mode==='frac'){if(bj<0||bj>=m||!s.nu[bj])return;y=res.map(p=>p.c?s.nu[bj]*p.c[i]/p.T[bj]:null);}
+  else y=res.map(p=>p.c&&p.c[i]>0&&Math.log10(p.c[i])>=S.ymin?Math.log10(p.c[i]):null);
+  out.push({k:s.name,name:s.name,y});});
+ if(S.mode==='frac')sys.solids.forEach((s,q)=>{if(bj<0||!s.nu[bj])return;const y=res.map(p=>p.c?(p.n[q]?s.nu[bj]*p.n[q]/p.T[bj]:0):null);out.push({k:'s:'+s.name,name:/\(/.test(s.name)?s.name:s.name+' (s)',y,solid:true});});
+ return out.filter(o=>{const v=o.y.filter(x=>x!=null);return S.mode==='frac'?Math.max(0,...v)>0.005:Math.max(-99,...v)>S.ymin;});
+}
+function draw(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ if(!SYS||!RES){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Add a component to start</text>`;$('legend').innerHTML='';$('rotab').innerHTML='';return;}
+ const sm=W<520,L=sm?40:54,R=12,T=14,B=sm?34:42,pw=W-L-R,ph=H-T-B;
+ const [x0,x1]=xRange();const frac=S.mode==='frac';const y0=frac?0:S.ymin,y1=frac?1:0;
+ const X=x=>L+(x-x0)/(x1-x0)*pw,Y=y=>T+(1-(Math.max(y0,Math.min(y1,y))-y0)/(y1-y0))*ph;
+ const xs=RES.map(p=>p.x);let g='';
+ const xstep=(x1-x0)>8?(sm?2:1):(x1-x0)>3?0.5:0.25;
+ for(let x=Math.ceil(x0/xstep)*xstep;x<=x1+1e-9;x+=xstep)g+=`<line x1="${X(x)}" x2="${X(x)}" y1="${T}" y2="${T+ph}" stroke="var(--line)"/><text x="${X(x)}" y="${T+ph+17}" text-anchor="middle">${+x.toFixed(2)}</text>`;
+ const yt=frac?[0,.25,.5,.75,1]:(()=>{const a=[];const st=(y1-y0)>12?(sm?4:2):(sm?2:1);for(let y=Math.ceil(y0/st)*st;y<=0;y+=st)a.push(y);return a;})();
+ for(const y of yt)g+=`<line x1="${L}" x2="${L+pw}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(y)+4}" text-anchor="end">${frac?Math.round(y*100)+(sm?'':'%'):y}</text>`;
+ const xl=S.xvar==='pH'?'pH':'log total '+S.comps[S.xvar].name;
+ g+=`<text x="${L+pw/2}" y="${H-4}" text-anchor="middle">${esc(xl)}</text>`;
+ if(!sm)g+=`<text transform="translate(12 ${T+ph/2}) rotate(-90)" text-anchor="middle">${frac?'Fraction of '+esc(S.comps[S.basis]?.name||''):'log concentration (M)'}</text>`;
+ const path=y=>{let d='',on=false;y.forEach((v,k)=>{if(v==null){on=false;return;}d+=(on?'L':'M')+X(xs[k]).toFixed(1)+' '+Y(v).toFixed(1);on=true;});return d;};
+ const sr=series(SYS,RES),hid=new Set(S.hid),labels=[];
+ if(RES2){const xs2=RES2.map(p=>p.x);for(const o of series(SYS2,RES2)){if(hid.has(o.k))continue;const c=COL[o.k]||'var(--mute)';g+=`<path d="${path(o.y)}" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="5 4" opacity=".9"/>`;}}
+ for(const o of sr){if(hid.has(o.k))continue;const c=COL[o.k];
+  if(o.solid){let d=path(o.y);g+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="1 0"/>`;
+   const pts=o.y.map((v,k)=>v==null?null:[X(xs[k]),Y(v)]).filter(Boolean);if(pts.length)g+=`<path d="M${pts[0][0]} ${Y(y0)}L${pts.map(p=>p.join(' ')).join('L')}L${pts[pts.length-1][0]} ${Y(y0)}Z" fill="${c}" opacity=".12"/>`;}
+  else g+=`<path d="${path(o.y)}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  let km=-1,vm=-Infinity;o.y.forEach((v,k)=>{if(v!=null&&v>vm){vm=v;km=k;}});
+  if(km>=0&&(frac?vm>0.08:vm>S.ymin+1))labels.push({x:X(xs[km]),y:Y(vm)-7,t:o.name,c});}
+ labels.sort((a,b)=>a.y-b.y);const placed=[];
+ for(const l of labels){const w=l.t.length*7+6;let x=Math.max(L+w/2,Math.min(L+pw-w/2,l.x)),y=Math.max(T+12,l.y);
+  for(let tr=0;tr<8&&placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2&&Math.abs(p.y-y)<15);tr++)y+=15;
+  if(y>T+ph-4||placed.some(p=>Math.abs(p.x-x)<(p.w+w)/2&&Math.abs(p.y-y)<15))continue;placed.push({x,y,w});
+  g+=`<text class="sl" x="${x}" y="${y}" text-anchor="middle" style="fill:${l.c}">${esc(l.t)}</text>`;}
+ const k=Math.round(S.cur*(RES.length-1));const cx=X(xs[k]);
+ g+=`<line x1="${cx}" x2="${cx}" y1="${T}" y2="${T+ph}" stroke="var(--acc)" stroke-width="1.5"/><rect x="${cx-24}" y="${T+ph-20}" width="48" height="18" rx="4" fill="var(--acc)"/><text x="${cx}" y="${T+ph-7}" text-anchor="middle" style="fill:#fff;font-weight:600">${xs[k].toFixed(2)}</text>`;
+ g+=`<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent" id="hit"/>`;
+ svg.innerHTML=g;svg._geo={L,pw};
+ $('ptitle').textContent=frac?`Fraction of ${S.comps[S.basis]?.name||''} vs ${S.xvar==='pH'?'pH':'log total'}`:'log concentration of every species';
+ $('legend').innerHTML=sr.map(o=>`<button data-k="${esc(o.k)}" aria-pressed="${!hid.has(o.k)}"><span class="sw" style="background:${COL[o.k]};${o.solid?'height:8px':''}"></span>${esc(o.name)}</button>`).join('')+(RES2?`<span class="note" style="align-self:center">dashed: ${esc(dbLabel(S.cmp))}</span>`:'');
+ readout();
+}
+const setCur=e=>{const g=svg._geo;if(!g)return;const r=svg.getBoundingClientRect();S.cur=Math.max(0,Math.min(1,(e.clientX-r.left-g.L)/g.pw));draw();};
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);setCur(e);});
+svg.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')setCur(e);});
+svg.addEventListener('pointerup',()=>save());
+svg.addEventListener('keydown',e=>{const st=1/200*(e.shiftKey?10:1);if(e.key==='ArrowLeft'){S.cur=Math.max(0,S.cur-st);draw();e.preventDefault();}if(e.key==='ArrowRight'){S.cur=Math.min(1,S.cur+st);draw();e.preventDefault();}});
+$('legend').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;S.hid=S.hid.includes(k)?S.hid.filter(x=>x!==k):S.hid.concat(k);save();draw();});
+const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+
+function readout(){
+ const k=Math.round(S.cur*(RES.length-1)),p=RES[k],bj=SYS.idx[S.basis];
+ $('rotitle').textContent=`At ${S.xvar==='pH'?'pH':'log total = '} ${p.x.toFixed(2)}`;
+ if(!p.c){$('rotab').innerHTML='<tr><td>No converged solution at this point.</td></tr>';return;}
+ const rows=SYS.species.map((s,i)=>({n:s.name,c:p.c[i],f:bj>=0&&s.nu[bj]?s.nu[bj]*p.c[i]/p.T[bj]:null})).sort((a,b)=>(b.f??-1)-(a.f??-1)||b.c-a.c);
+ let h=`<thead><tr><th>Species</th><th class="r">Conc. (M)</th><th class="r">log C</th><th class="r">% of ${esc(S.comps[S.basis]?.name||'')}</th></tr></thead><tbody>`;
+ h+=rows.filter(r=>r.c>1e-30).map(r=>`<tr><td><span class="sw" style="background:${COL[r.n]};margin-right:6px"></span>${sub(r.n)}</td><td class="r num">${fsci(r.c)}</td><td class="r num">${fmt(Math.log10(r.c))}</td><td class="r num">${r.f==null?'–':fmt(100*r.f,1)}</td></tr>`).join('');
+ if(SYS.solids.length){h+=`<tr><th>Solid</th><th class="r">Amount (M)</th><th class="r">SI</th><th class="r">% of ${esc(S.comps[S.basis]?.name||'')}</th></tr>`;
+  h+=SYS.solids.map((s,q)=>({s,q,si:p.SI[q],n:p.n[q]||0})).sort((a,b)=>b.si-a.si).slice(0,12).map(({s,q,si,n})=>`<tr><td>${esc(s.name)} <span class="note">${esc(s.formula)}</span></td><td class="r num">${n?fsci(n):'–'}</td><td class="r num">${fmt(si)}</td><td class="r num">${n&&bj>=0&&s.nu[bj]?fmt(100*s.nu[bj]*n/p.T[bj],1):'–'}</td></tr>`).join('');}
+ $('rotab').innerHTML=h+'</tbody>';
+ /* compare logK table */
+ if(SYS2){const m2=Object.fromEntries(SYS2.species.map(s=>[s.name,s.lk]));const both=SYS.species.filter(s=>m2[s.name]!=null&&s.chain&&Object.keys(s.chain).length);
+  const only1=SYS.species.filter(s=>m2[s.name]==null).map(s=>s.name),only2=SYS2.species.filter(s=>!SYS.species.some(t=>t.name===s.name)).map(s=>s.name);
+  $('cmptab').innerHTML=`<h3 style="margin-top:18px">log β: ${esc(dbLabel(S.db))} vs ${esc(dbLabel(S.cmp))}</h3><div class="scroll"><table class="tbl"><thead><tr><th>Species</th><th class="r">${esc(S.db)}</th><th class="r">${esc(S.cmp)}</th><th class="r">Δ</th></tr></thead><tbody>${both.map(s=>`<tr><td>${esc(s.name)}</td><td class="r num">${fmt(s.lk)}</td><td class="r num">${fmt(m2[s.name])}</td><td class="r num" style="${Math.abs(s.lk-m2[s.name])>0.3?'color:var(--acc);font-weight:600':''}">${fmt(s.lk-m2[s.name])}</td></tr>`).join('')}</tbody></table></div><p class="note">Only in ${esc(S.db)}: ${esc(only1.join(', ')||'none')}. Only in ${esc(S.cmp)}: ${esc(only2.join(', ')||'none')}.</p>`;}
+ else $('cmptab').innerHTML='';
+}
+$('copycsv').addEventListener('click',async()=>{if(!RES)return;const sr=series(SYS,RES);const head=['x'].concat(sr.map(o=>o.name));
+ const lines=[head.join(',')].concat(RES.map((p,k)=>[p.x.toFixed(4)].concat(sr.map(o=>o.y[k]==null?'':o.y[k].toPrecision(6))).join(',')));
+ try{await navigator.clipboard.writeText(lines.join('\n'));$('copycsv').textContent='Copied';}catch(e){$('copycsv').textContent='Copy blocked';}setTimeout(()=>$('copycsv').textContent='Copy curves as CSV',1600);});
+
+/* ---------- system table ---------- */
+function rxOf(name,isSolid){const d=isSolid?DB.phases[name]:DB.defs[name];return d?d.rx:'';}
+function renderSys(){
+ if(!SYS){$('systab').innerHTML='';return;}
+ const ex=new Set(S.ex);const all=buildSystem(DB,SYS.C.map((c,i)=>({name:c,T:1})),{solids:true});sysLogK(DB,all,S.t,S.ov);
+ const row=(s,solid)=>{const key=solid?'s:'+s.name:s.name;const d=solid?DB.phases[s.name]:DB.defs[s.name];const isM=!solid&&SYS.C.includes(s.name);
+  const ovv=S.ov[key];const base=d?(d.ident?0:d.logk):0;
+  return `<tr><td>${isM?'':`<input type="checkbox" data-x="${esc(key)}" ${ex.has(key)?'':'checked'} aria-label="Include ${esc(s.name)}">`}</td><td>${esc(s.name)}${solid?' <span class="note">(s)</span>':''}</td><td class="rx">${esc(rxOf(s.name,solid))}</td><td class="r">${isM?'<span class="num">0</span>':`<input data-o="${esc(key)}" value="${ovv!=null?ovv:fmt(base,3)}" class="${ovv!=null?'ov':''}" inputmode="decimal" aria-label="log K for ${esc(s.name)}">`}</td><td class="r num">${fmt(s.lk,2)}</td><td>${d&&d.an?'analytic':d&&d.dh?'ΔH':'25 °C only'}</td></tr>`;};
+ $('systab').innerHTML=`<thead><tr><th>Use</th><th>Species</th><th>Reaction as written in the database</th><th class="r">log K (25 °C)</th><th class="r">log β or log K<sub>s</sub> at ${S.t} °C</th><th>T data</th></tr></thead><tbody>${all.species.map(s=>row(s,false)).join('')}${S.solids?all.solids.map(s=>row(s,true)).join(''):''}</tbody>`;
+}
+$('systab').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.x){const k=t.dataset.x;S.ex=t.checked?S.ex.filter(x=>x!==k):S.ex.concat(k);go();}
+ if(t.dataset.o){const k=t.dataset.o,v=pn(t.value);const d=k.startsWith('s:')?DB.phases[k.slice(2)]:DB.defs[k];
+  if(v==null||(d&&Math.abs(v-d.logk)<1e-9))delete S.ov[k];else S.ov[k]=v;go();}});
+$('resetov').addEventListener('click',()=>{S.ov={};go();});$('allon').addEventListener('click',()=>{S.ex=[];go();});
+
+/* ---------- database browser ---------- */
+let dbT=0;
+async function renderDbBrowser(){
+ const my=++dbT;const w=$('dbw').value,kind=$('dbk').value,q=$('dbq').value.trim();
+ const ids=w==='*'?DBS.concat(UP).map(d=>d.id):[w];const rows=[];
+ for(const id of ids){let db;try{db=await getParsed(id,1);}catch(e){continue;}if(my!==dbT)return;
+  const list=kind==='aq'?Object.values(db.defs):Object.values(db.phases);
+  for(const d of list){const nm=d.name;let hit=true;
+   if(q){if(/^[A-Z][a-z]?$/.test(q)){const re=new RegExp(q+'(?![a-z])');hit=re.test(kind==='aq'?nm:(d.formula||''))||re.test(d.rx);}else hit=(nm+' '+(d.formula||'')+' '+d.rx).toLowerCase().includes(q.toLowerCase());}
+   if(hit)rows.push({id,d});}}
+ if(w==='*'&&q)rows.sort((a,b)=>a.d.name.localeCompare(b.d.name));
+ const N=rows.length,show=rows.slice(0,300);
+ $('dbtab').innerHTML=`<thead><tr><th>${kind==='aq'?'Species':'Phase'}</th><th>Reaction</th><th class="r">log K 25 °C</th><th class="r">ΔH (kJ/mol)</th><th>T data</th>${w==='*'?'<th>Database</th>':''}</tr></thead><tbody>${show.map(({id,d})=>`<tr><td>${esc(d.name)}</td><td class="rx">${esc(d.rx)}</td><td class="r num">${d.ident?'0':fmt(d.logk,3)}</td><td class="r num">${d.dh==null?'–':fmt(d.dh,2)}</td><td>${d.an?'analytic':d.dh!=null?'ΔH':'–'}</td>${w==='*'?`<td>${esc(id)}</td>`:''}</tr>`).join('')}</tbody>`;
+ $('dbmore').textContent=N>300?`Showing 300 of ${N}. Narrow the search to see the rest.`:`${N} entr${N===1?'y':'ies'}.`;
+}
+async function renderDbSummary(){
+ let h='';for(const d of DBS.concat(UP)){try{const db=await getParsed(d.id,1);h+=`<div><b>${Object.keys(db.defs).length.toLocaleString()}</b>${esc(d.id)}: species, ${Object.keys(db.phases).length.toLocaleString()} phases</div>`;}catch(e){}}
+ $('dbsum').innerHTML=h;
+ $('dblist').innerHTML=DBS.concat(UP).map(d=>{const db=PARSED[d.id];return db?`${esc(d.label)}: ${componentList(db).length} components, ${Object.keys(db.defs).length} aqueous species, ${Object.keys(db.phases).length} solids and gases.`:esc(d.label);}).join('<br>');
+}
+let dbt;$('dbq').addEventListener('input',()=>{clearTimeout(dbt);dbt=setTimeout(renderDbBrowser,200);});
+$('dbw').addEventListener('change',renderDbBrowser);$('dbk').addEventListener('change',renderDbBrowser);
+
+/* ---------- your data ---------- */
+$('applyc').addEventListener('click',()=>{S.custom=$('custom').value;CUST=null;const db=customDb();
+ $('cmsg').textContent=S.custom.trim()?`Read ${Object.values(db.defs).filter(d=>!d.ident).length} reactions and ${Object.keys(db.phases).length} solids. New components appear in the component list.`:'Custom reactions cleared.';go();});
+$('clearc').addEventListener('click',()=>{$('custom').value='';S.custom='';CUST=null;$('cmsg').textContent='Custom reactions cleared.';go();});
+$('upload').addEventListener('change',async()=>{const f=$('upload').files[0];if(!f)return;const text=await f.text();const id='up:'+f.name;
+ try{const db=parseDat(text,id);const n=Object.keys(db.defs).length;if(!n)throw new Error('no SOLUTION_SPECIES found');
+  UP=UP.filter(u=>u.id!==id).concat({id,label:'Uploaded: '+f.name,text});PARSED[id]=db;
+  $('umsg').textContent=`Loaded ${f.name}: ${n} species, ${Object.keys(db.phases).length} phases. Selected it as the database.`;S.db=id;fillDbSelects();renderDbSummary();go();}
+ catch(e){$('umsg').textContent='Could not read that file: '+e.message;}});
+
+/* ---------- PHREEQC export ---------- */
+function renderPhr(){
+ if(!SYS){$('phr').textContent='';return;}
+ const comps=S.comps.filter((c,i)=>SYS.idx[i]>=0);const el=c=>DB.masters[c.name]||c.name;
+ const [a,b]=xRange();const n=Math.min(40,Math.max(2,Math.round((b-a)/(S.xvar==='pH'?0.5:0.25))));
+ const file=DBS.some(d=>d.id===S.db)?S.db+'.dat':S.db.replace(/^up:/,'');
+ let t=`# Speciation Live export. Run with DATABASE ${file}\n`;
+ if(S.custom.trim())t+=`# Your custom reactions follow (PHREEQC syntax)\n${S.custom.trim()}\n\n`;
+ const ovk=Object.keys(S.ov);if(ovk.length)t+=`# Note: you overrode log K in the page for: ${ovk.join(', ')}. Edit the database or add them here.\n`;
+ t+=`SOLUTION_SPREAD\n    -units mol/kgw\n    -temp ${S.t}\n    pH    ${comps.map(el).join('    ')}\n`;
+ for(let k=0;k<=n;k++){const x=a+(b-a)*k/n;const vals=comps.map((c,i)=>S.xvar!=='pH'&&S.comps[S.xvar]===c?Math.pow(10,x).toExponential(4):c.T);
+  t+=`    ${(S.xvar==='pH'?x:S.pH).toFixed(3)}    ${vals.join('    ')}\n`;}
+ const ex=new Set(S.ex);
+ t+=`SELECTED_OUTPUT 1\n    -file speciation_live.csv\n    -reset false\n    -pH true\n    -ionic_strength true\n    -molalities ${SYS.species.map(s=>s.name).join(' ')}\n`;
+ if(S.solids&&SYS.solids.length)t+=`    -saturation_indices ${SYS.solids.map(s=>s.name).join(' ')}\n`;
+ t+=`END\n`;
+ if(S.solids&&SYS.solids.length)t+=`# To let solids precipitate, add EQUILIBRIUM_PHASES with the phases above (0 0 each)\n# and run each solution with USE solution n.\n`;
+ $('phr').textContent=t;
+}
+$('copyphr').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('phr').textContent);$('pmsg').textContent='Copied.';}catch(e){$('pmsg').textContent='Copy was blocked. Select the text and copy it.';}});
+
+/* ---------- start ---------- */
+fillDbSelects();renderComps();syncInputs();
+go().then(()=>{renderDbBrowser();renderDbSummary();});
+}
+</script>
+</body>
+</html>
