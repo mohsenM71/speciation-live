@@ -15,11 +15,14 @@ ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat), MINTEQA2 v4 (minteq
 WATEQ4F (wateq4f.dat) and phreeqc.dat.
 In(III) hydrolysis (InOH2+, In(OH)2+, In(OH)3, In(OH)4-, In(OH)3(s)) is added on top of every database from
 Baes & Mesmer (1976), The Hydrolysis of Cations (Wiley), as tabulated in the Wikipedia hydrolysis-constant
-compilation. Further In(III) complexes are added from D. G. Tuck (1983), Critical survey of stability
-constants of complexes of indium, Pure Appl. Chem. 55, 1477 (only values rated recommended or tentative):
-F- (InF+2..InF4-), Cl- (InCl+2), Br- (InBr+2, InBr2+), I- (InI+2), SCN- (InSCN+2), SO4-2 (InSO4+..In(SO4)3-3),
-NO3- (InNO3+2, In(NO3)2+) and acac- (InAcac+2; acac pKa 8.99 from IUPAC, Pure Appl. Chem. 54, 2557, 1982).
-These were measured in 0.5-4 M perchlorate media and are NOT corrected to I = 0.
+compilation. Further complexes:
+- In(III) chloride (InCl+2..InCl4-) and sulfate (InSO4+..In(SO4)3-3): S. A. Ukhov (2019), Fine Chem. Technol.
+  14(3), 5-32, SIT re-evaluation at I = 0.
+- In(III), Zn(II) and Al(III) acetylacetonates and the acac pKa (8.99): IUPAC critical evaluation, Pure Appl. Chem.
+  54, 2557 (1982). In(acac)3 is at I = 0.1 M; the others at I = 0.
+- In(III) fluoride, bromide, iodide, thiocyanate and nitrate: D. G. Tuck (1983), Pure Appl. Chem. 55, 1477
+  (recommended/tentative values only), measured in 0.5-4 M perchlorate, NOT corrected to I = 0.
+See CHANGELOG.md for every change and the sources checked.
 Both can be switched off under "Your data". Comments were stripped; species, reactions, log K, ΔH and
 analytic T-expressions are kept as in the source files.
 
