@@ -2,6 +2,24 @@
 
 All constants live in the `SUPP` block in `index.html` (PHREEQC syntax), merged on top of every bundled database.
 
+## 2026-12-08 (daily update #2)
+### Added
+- In(Nta) (log K1 16.9) and In(Nta)2-3 (log beta2 24.3 = 16.9 + 7.4): Anderegg 1982 (IUPAC NTA survey), Table 2.19, tentative,
+  0.1 M KNO3, 20 C.
+- NTA protonation H(Nta)-2 / H2(Nta)- / H3(Nta): beta 10.334 / 13.274 / 14.924 (K1 10.334, K2 2.940, K3 1.650), Anderegg 1982,
+  I = 0, 20 C, tentative. Only used where a database has no NTA of its own (ThermoChimie and MINTEQ keep theirs: 10.28 / 13.2 / 15.33).
+- Glycolate and lactate ligands: HGlycolate pKa 3.83, HLactate pKa 3.86 (Portanova et al. 2003, recommended, I = 0, 25 C).
+- InGlycolate+2 2.91, In(Glycolate)2+ 5.44; InLactate+2 3.14, In(Lactate)2+ 5.74: Portanova et al. 2003, Tables 5-6, provisional,
+  0.2 M NaClO4, 25 C (ref. 73SM). Higher complexes (beta3, beta4) exist only at 2 M NaClO4; not added.
+### Changed (app)
+- Merge rule: the supplement no longer overrides or duplicates a reaction the selected database already has (database wins).
+  Custom reactions typed by the user still override everything.
+### Considered, not applied
+- Anderegg 1982: In-NTA log K1 = 14.88 (ion exchange, 63R): not in the selected list, medium garbled.
+- Anderegg 1982 / Portanova 2003: Ga-NTA, Ga-glycolate (need Ga hydrolysis), Zn/Al NTA, glycolate and lactate (several media,
+  no single selected set; lower priority).
+- Portanova 2003: no Sn(II)/Sn(IV) or Bi complexes (Sn lactate rejected by the evaluators).
+
 ## 2026-12-07 (daily update #1)
 ### Added
 - InCl2+ (log beta2 5.236), InCl3 (5.488), InCl4- (4.42): Ukhov 2019, Table 3, I = 0, 25 C.
@@ -32,9 +50,15 @@ All constants live in the `SUPP` block in `index.html` (PHREEQC syntax), merged 
 - Baes & Mesmer (1976), via the Wikipedia 'Hydrolysis constant' table: In hydrolysis.
 - Ferguson, Dobud & Tuck (1968) J. Chem. Soc. A: In nitrate (same values as Tuck 1983).
 - Ashworth & Frisch (2017) J. Solution Chem.: abstract only (paywalled), no numbers.
+- Anderegg (1982) Pure Appl. Chem. 54, 2693: IUPAC NTA survey. Used In-NTA and NTA protonation. The selected-constants list at the end was not readable.
+- Portanova et al. (2003) Pure Appl. Chem. 75, 495: alpha-hydroxycarboxylic acids, Part II. Used In glycolate and lactate.
+- Anderegg et al. (2005) Pure Appl. Chem. 77, 1445: complexones (IDA, MIDA, DTPA...). Not EDTA; not yet read for In.
 
 ## Still to look for
-1. In(III): carboxylates (acetate, oxalate, citrate, lactate, glycolate), EDTA/NTA, In2O3(s)/In(OH)3(s) solubility at I = 0,
-   decision on the hydrolysis set (Baes & Mesmer vs Brown & Ekberg 2016 vs Ukhov 2019), In(acac)3 at I = 0.
-2. Sn(II)/Sn(IV): acac complexes (none in IUPAC 1982), carboxylates beyond ThermoChimie (NEA-TDB Tin volume, Gamsjager et al. 2012; Cigala et al. 2012).
-3. Zr, Hf, Ga, Sb, Bi, Ti: reliable acac/carboxylate/chloride constants (Ga only together with Ga hydrolysis).
+1. In(III): EDTA (Anderegg 1977 IUPAC EDTA survey is a book, not online; look for an open tabulation that names it),
+   acetate/oxalate/citrate (Tuck 1983 tables garbled; try NIST46-based or newer primary papers), In2O3(s)/In(OH)3(s)
+   solubility at I = 0, decision on the hydrolysis set (Baes & Mesmer vs Brown & Ekberg 2016 vs Ukhov 2019), In(acac)3 at I = 0.
+2. Sn(II)/Sn(IV): acac complexes (none in IUPAC 1982), carboxylates beyond ThermoChimie (NEA-TDB Tin volume, Gamsjager et al. 2012;
+   Cigala et al. 2012).
+3. Zr, Hf, Ga, Sb, Bi, Ti: reliable acac/carboxylate/chloride constants (Ga only together with Ga hydrolysis);
+   Zn and Al glycolate/lactate/NTA if a consistent set exists.

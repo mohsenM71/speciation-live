@@ -164,7 +164,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 <li>Use the <em>Precipitation</em> switch to leave solids out entirely (the saturation index is still reported, so you can see when a solution is supersaturated), or click individual solids under the plot to include or exclude them. Solids are equilibrium phases. Well-crystallised minerals such as hematite often win thermodynamically but form slowly. Untick them in the system table if they don't apply to your experiment.</li>
 <li>Concentrations are treated as molal ≈ molar, and gases are left out.</li>
 <li>Databases name things differently. MINTEQ v4 uses Sn(OH)₂ as the Sn(II) component, and ThermoChimie writes Sn(OH)⁺ where LLNL writes SnOH⁺. Check the component suggestions when you switch databases.</li>
-<li>None of the PHREEQC databases has In(III) complexes. The page adds In³⁺ hydrolysis (Baes &amp; Mesmer 1976) plus Cl⁻ and SO₄²⁻ complexes (Ukhov 2019, I = 0), acac⁻ complexes of In, Zn and Al (IUPAC 1982) and F⁻, Br⁻, I⁻, SCN⁻ and NO₃⁻ complexes (Tuck 1983, measured at 0.5–4 M, not corrected to I = 0) on top. Switch them off under <a href="#yours">Your data</a>. Carboxylates and EDTA aren't included yet, because no reliable values have been found for them. Add your own constants there.</li></ul></div>
+<li>None of the PHREEQC databases has In(III) complexes. The page adds In³⁺ hydrolysis (Baes &amp; Mesmer 1976) plus Cl⁻ and SO₄²⁻ complexes (Ukhov 2019, I = 0), acac⁻ complexes of In, Zn and Al (IUPAC 1982), In–NTA (IUPAC 1982, 0.1 M), In–glycolate and In–lactate (IUPAC 2003, 0.2 M) and F⁻, Br⁻, I⁻, SCN⁻ and NO₃⁻ complexes (Tuck 1983, measured at 0.5–4 M, not corrected to I = 0) on top. Switch them off under <a href="#yours">Your data</a>. Acetate, oxalate, citrate and EDTA complexes of indium aren't included yet, because no reliable values have been found for them. Add your own constants there.</li></ul></div>
 </div></section>
 
 <style>
@@ -207,7 +207,7 @@ Ga(OH)3 + 3 H+ = Ga+3 + 3 H2O
 </div>
 <div>
 <h3>Built-in In(III) supplement</h3>
-<p class="note">None of the PHREEQC databases has indium complexes, so the page adds them to whichever database you choose. Hydrolysis comes from Baes &amp; Mesmer (1976): InOH²⁺, In(OH)₂⁺, In(OH)₃, In(OH)₄⁻ and In(OH)₃(s). Chloride (InCl²⁺ to InCl₄⁻) and sulfate (InSO₄⁺ to In(SO₄)₃³⁻) come from Ukhov's SIT re-evaluation (2019), at I = 0. Acetylacetonate comes from the IUPAC acac evaluation (1982): InAcac²⁺ and In(acac)₂⁺ at I = 0, and In(acac)₃ at I = 0.1 M. The same source also gives Zn–acac and Al–acac, both at I = 0, plus the acac pKa of 8.99. Fluoride (InF²⁺ to InF₄⁻), bromide (InBr²⁺, InBr₂⁺), iodide (InI²⁺), thiocyanate (InSCN²⁺) and nitrate (InNO₃²⁺, In(NO₃)₂⁺) come from Tuck's IUPAC indium survey (1983), using only values rated <em>recommended</em> or <em>tentative</em>. Those were measured in 0.5–4 M perchlorate and are <strong>not corrected to zero ionic strength</strong>, so they are most meaningful at I ≈ 0.5–1 M. The exact medium for each is listed in the database browser and the source text. Values the survey rates doubtful, and data from non-aqueous solvents, are left out. Your own custom reactions still take priority over it. You can see the exact values and sources in the database browser under <em>In(III) supplement</em>.</p>
+<p class="note">None of the PHREEQC databases has indium complexes, so the page adds them to whichever database you choose. Hydrolysis comes from Baes &amp; Mesmer (1976): InOH²⁺, In(OH)₂⁺, In(OH)₃, In(OH)₄⁻ and In(OH)₃(s). Chloride (InCl²⁺ to InCl₄⁻) and sulfate (InSO₄⁺ to In(SO₄)₃³⁻) come from Ukhov's SIT re-evaluation (2019), at I = 0. Acetylacetonate comes from the IUPAC acac evaluation (1982): InAcac²⁺ and In(acac)₂⁺ at I = 0, and In(acac)₃ at I = 0.1 M. The same source also gives Zn–acac and Al–acac, both at I = 0, plus the acac pKa of 8.99. In–NTA (In(NTA), In(NTA)₂³⁻) comes from Anderegg's IUPAC NTA survey (1982), at 0.1 M. In–glycolate and In–lactate (1:1 and 1:2) come from IUPAC's α-hydroxycarboxylic acid evaluation (2003), rated provisional and measured at 0.2 M, with the ligand pKa values from the same report. If a database already has a reaction, its own version is used, never a second copy. Fluoride (InF²⁺ to InF₄⁻), bromide (InBr²⁺, InBr₂⁺), iodide (InI²⁺), thiocyanate (InSCN²⁺) and nitrate (InNO₃²⁺, In(NO₃)₂⁺) come from Tuck's IUPAC indium survey (1983), using only values rated <em>recommended</em> or <em>tentative</em>. Those were measured in 0.5–4 M perchlorate and are <strong>not corrected to zero ionic strength</strong>, so they are most meaningful at I ≈ 0.5–1 M. The exact medium for each is listed in the database browser and the source text. Values the survey rates doubtful, and data from non-aqueous solvents, are left out. Your own custom reactions still take priority over it. You can see the exact values and sources in the database browser under <em>In(III) supplement</em>.</p>
 <label class="chk" style="margin:6px 0 18px"><input type="checkbox" id="suppchk"> Add the In(III) supplement to every database</label>
 <h3>Load a whole database</h3>
 <p class="note">Any PHREEQC-format <code>.dat</code> file works: Thermoddem, a newer ThermoChimie release, or your own lab file. It's read in this browser only and then appears in the database list.</p>
@@ -234,7 +234,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 footer{font-size:14px;color:var(--mute)}footer p{max-width:90ch}
 </style>
 <footer class="band"><div class="wrap">
-<p>The thermodynamic data are the database files distributed with USGS PHREEQC (public domain): ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat; from the EQ3/6 data set), MINTEQA2 v4 (minteq.v4.dat), WATEQ4F (wateq4f.dat) and the PHREEQC default (phreeqc.dat). In(III) hydrolysis: Baes &amp; Mesmer (1976), <em>The Hydrolysis of Cations</em>, Wiley. Other In(III) complexes: D. G. Tuck (1983), Critical survey of stability constants of complexes of indium, <em>Pure Appl. Chem.</em> 55, 1477–1528. Acetylacetone pKa and metal–acac constants: IUPAC critical evaluation, <em>Pure Appl. Chem.</em> 54, 2557 (1982). In(III) chloride and sulfate: S. A. Ukhov (2019), <em>Fine Chemical Technologies</em> 14(3), 5–32. Values are shown as they appear in those files. Check critical constants against the original compilations before publishing, for example Baes &amp; Mesmer, NEA-TDB or the IUPAC stability-constants database. The solver is a simple teaching implementation, not a validated code.</p>
+<p>The thermodynamic data are the database files distributed with USGS PHREEQC (public domain): ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat; from the EQ3/6 data set), MINTEQA2 v4 (minteq.v4.dat), WATEQ4F (wateq4f.dat) and the PHREEQC default (phreeqc.dat). In(III) hydrolysis: Baes &amp; Mesmer (1976), <em>The Hydrolysis of Cations</em>, Wiley. Other In(III) complexes: D. G. Tuck (1983), Critical survey of stability constants of complexes of indium, <em>Pure Appl. Chem.</em> 55, 1477–1528. Acetylacetone pKa and metal–acac constants: IUPAC critical evaluation, <em>Pure Appl. Chem.</em> 54, 2557 (1982). In(III) chloride and sulfate: S. A. Ukhov (2019), <em>Fine Chemical Technologies</em> 14(3), 5–32. NTA: G. Anderegg (1982), <em>Pure Appl. Chem.</em> 54, 2693. Glycolate and lactate: R. Portanova et al. (2003), <em>Pure Appl. Chem.</em> 75, 495. Values are shown as they appear in those files. Check critical constants against the original compilations before publishing, for example Baes &amp; Mesmer, NEA-TDB or the IUPAC stability-constants database. The solver is a simple teaching implementation, not a validated code.</p>
 </div></footer>
 
 <script>
@@ -536,6 +536,35 @@ In+3 + 2 Acac- = In(Acac)2+
     log_k 15.1      # +/- 0.3, I = 0
 In+3 + 3 Acac- = In(Acac)3
     log_k 18.5      # +/- 0.2, I = 0.1 M (no I = 0 value given)
+# NTA: G. Anderegg (1982) Critical survey of stability constants of NTA complexes, Pure Appl. Chem. 54, 2693.
+#   Ligand protonation, I = 0, 20 C, tentative (error <= 0.2): log K1 10.334, K2 2.940, K3 1.650 -> beta 10.334 / 13.274 / 14.924.
+#   Used only where the database has no NTA protonation of its own (ThermoChimie and MINTEQ keep theirs).
+H+ + Nta-3 = H(Nta)-2
+    log_k 10.334
+2 H+ + Nta-3 = H2(Nta)-
+    log_k 13.274
+3 H+ + Nta-3 = H3(Nta)
+    log_k 14.924
+#   In(III)-NTA: log K1 16.9, log K2 7.4, tentative, 0.1 M KNO3, 20 C (Table 2.19) -> beta2 = 24.3. Not corrected to I = 0.
+In+3 + Nta-3 = In(Nta)
+    log_k 16.9
+In+3 + 2 Nta-3 = In(Nta)2-3
+    log_k 24.3
+# Glycolate and lactate: R. Portanova et al. (2003) Critical evaluation of stability constants for alpha-hydroxycarboxylic
+#   acid complexes, Part II, Pure Appl. Chem. 75, 495. Ligand protonation: recommended, I = 0, 25 C.
+#   In(III) complexes: provisional (the report rates no metal complex 'recommended'), 0.2 M NaClO4, 25 C (ref. 73SM).
+H+ + Glycolate- = HGlycolate
+    log_k 3.83
+H+ + Lactate- = HLactate
+    log_k 3.86
+In+3 + Glycolate- = InGlycolate+2
+    log_k 2.91
+In+3 + 2 Glycolate- = In(Glycolate)2+
+    log_k 5.44
+In+3 + Lactate- = InLactate+2
+    log_k 3.14
+In+3 + 2 Lactate- = In(Lactate)2+
+    log_k 5.74
 # Zinc acetylacetonate: same IUPAC 1982 evaluation, Table 32, recommended, 25 C, I = 0.
 Zn+2 + Acac- = ZnAcac+
     log_k 5.03      # +/- 0.05
@@ -586,9 +615,15 @@ function customDb(){
  if(CUST&&CUST.text===S.custom)return CUST.db;
  const db=parseDat(S.custom||'','custom');CUST={text:S.custom,db};return db;
 }
+function suppFor(base,sp){/* the supplement never overrides or duplicates a reaction the database already has */
+ const o={src:sp.src,masters:{},defs:{},phases:{},order:[]};
+ for(const [k,v] of Object.entries(sp.masters))if(!base.masters[k])o.masters[k]=v;
+ for(const [k,v] of Object.entries(sp.defs))if(!base.defs[k]||(v.ident&&!base.masters[k])){o.defs[k]=v;o.order.push(k);}
+ for(const [k,v] of Object.entries(sp.phases))if(!base.phases[k])o.phases[k]=v;
+ return o;}
 async function getDb(id){
  const base=await getParsed(id);const extra=[];
- if(S.supp&&id!=='in-supp')extra.push(await getParsed('in-supp',1));
+ if(S.supp&&id!=='in-supp')extra.push(suppFor(base,await getParsed('in-supp',1)));
  if(S.custom.trim())extra.push(customDb());
  if(!extra.length)return base;
  const m=mergeDb([base,...extra]);
