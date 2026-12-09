@@ -20,6 +20,10 @@ compilation. Further complexes:
   14(3), 5-32, SIT re-evaluation at I = 0.
 - In(III), Zn(II) and Al(III) acetylacetonates and the acac pKa (8.99): IUPAC critical evaluation, Pure Appl. Chem.
   54, 2557 (1982). In(acac)3 is at I = 0.1 M; the others at I = 0.
+- In(III)-NTA (In(Nta), In(Nta)2-3; 0.1 M) and NTA protonation (I = 0): G. Anderegg (1982), Pure Appl. Chem. 54, 2693.
+- In(III) glycolate and lactate (1:1, 1:2; provisional, 0.2 M) and their pKa (I = 0): R. Portanova et al. (2003),
+  Pure Appl. Chem. 75, 495.
+- A database's own reaction always wins over the supplement's copy of it (no duplicates).
 - In(III) fluoride, bromide, iodide, thiocyanate and nitrate: D. G. Tuck (1983), Pure Appl. Chem. 55, 1477
   (recommended/tentative values only), measured in 0.5-4 M perchlorate, NOT corrected to I = 0.
 See CHANGELOG.md for every change and the sources checked.
