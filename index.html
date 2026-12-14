@@ -207,7 +207,7 @@ Ga(OH)3 + 3 H+ = Ga+3 + 3 H2O
 </div>
 <div>
 <h3>Built-in In(III) supplement</h3>
-<p class="note">None of the PHREEQC databases has indium complexes, so the page adds them to whichever database you choose. Hydrolysis comes from Baes &amp; Mesmer (1976): InOH²⁺, In(OH)₂⁺, In(OH)₃, In(OH)₄⁻ and In(OH)₃(s). Chloride (InCl²⁺ to InCl₄⁻) and sulfate (InSO₄⁺ to In(SO₄)₃³⁻) come from Ukhov's SIT re-evaluation (2019), at I = 0. Acetylacetonate comes from the IUPAC acac evaluation (1982): InAcac²⁺ and In(acac)₂⁺ at I = 0, and In(acac)₃ at I = 0.1 M. The same source also gives Zn–acac and Al–acac, both at I = 0, plus the acac pKa of 8.99. In–NTA (In(NTA), In(NTA)₂³⁻) comes from Anderegg's IUPAC NTA survey (1982), at 0.1 M. In–glycolate and In–lactate (1:1 and 1:2) come from IUPAC's α-hydroxycarboxylic acid evaluation (2003), rated provisional and measured at 0.2 M, with the ligand pKa values from the same report. If a database already has a reaction, its own version is used, never a second copy. Fluoride (InF²⁺ to InF₄⁻), bromide (InBr²⁺, InBr₂⁺), iodide (InI²⁺), thiocyanate (InSCN²⁺) and nitrate (InNO₃²⁺, In(NO₃)₂⁺) come from Tuck's IUPAC indium survey (1983), using only values rated <em>recommended</em> or <em>tentative</em>. Those were measured in 0.5–4 M perchlorate and are <strong>not corrected to zero ionic strength</strong>, so they are most meaningful at I ≈ 0.5–1 M. The exact medium for each is listed in the database browser and the source text. Values the survey rates doubtful, and data from non-aqueous solvents, are left out. Your own custom reactions still take priority over it. You can see the exact values and sources in the database browser under <em>In(III) supplement</em>.</p>
+<p class="note">None of the PHREEQC databases has indium complexes, so the page adds them to whichever database you choose. Hydrolysis comes from Baes &amp; Mesmer (1976): InOH²⁺, In(OH)₂⁺, In(OH)₃, In(OH)₄⁻ and In(OH)₃(s). Chloride (InCl²⁺ to InCl₄⁻) and sulfate (InSO₄⁺ to In(SO₄)₃³⁻) come from Ukhov's SIT re-evaluation (2019), at I = 0. Acetylacetonate comes from the IUPAC acac evaluation (1982): InAcac²⁺ and In(acac)₂⁺ at I = 0, and In(acac)₃ at I = 0.1 M. The same source also gives Zn–acac and Al–acac, both at I = 0, plus the acac pKa of 8.99. Gallium is included too: hydrolysis and GaO(OH)(s) from Brown &amp; Ekberg (2016) at I = 0, Ga(OH)₃(am) from NIST 46, and Ga complexes with acac (IUPAC 1982, I → 0), NTA (IUPAC 1982, 0.1 M) and glycolate (IUPAC 2003, 0.2 M). In–NTA (In(NTA), In(NTA)₂³⁻) comes from Anderegg's IUPAC NTA survey (1982), at 0.1 M. In–glycolate and In–lactate (1:1 and 1:2) come from IUPAC's α-hydroxycarboxylic acid evaluation (2003), rated provisional and measured at 0.2 M, with the ligand pKa values from the same report. If a database already has a reaction, its own version is used, never a second copy. Fluoride (InF²⁺ to InF₄⁻), bromide (InBr²⁺, InBr₂⁺), iodide (InI²⁺), thiocyanate (InSCN²⁺) and nitrate (InNO₃²⁺, In(NO₃)₂⁺) come from Tuck's IUPAC indium survey (1983), using only values rated <em>recommended</em> or <em>tentative</em>. Those were measured in 0.5–4 M perchlorate and are <strong>not corrected to zero ionic strength</strong>, so they are most meaningful at I ≈ 0.5–1 M. The exact medium for each is listed in the database browser and the source text. Values the survey rates doubtful, and data from non-aqueous solvents, are left out. Your own custom reactions still take priority over it. You can see the exact values and sources in the database browser under <em>In(III) supplement</em>.</p>
 <label class="chk" style="margin:6px 0 18px"><input type="checkbox" id="suppchk"> Add the In(III) supplement to every database</label>
 <h3>Load a whole database</h3>
 <p class="note">Any PHREEQC-format <code>.dat</code> file works: Thermoddem, a newer ThermoChimie release, or your own lab file. It's read in this browser only and then appears in the database list.</p>
@@ -234,7 +234,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:
 footer{font-size:14px;color:var(--mute)}footer p{max-width:90ch}
 </style>
 <footer class="band"><div class="wrap">
-<p>The thermodynamic data are the database files distributed with USGS PHREEQC (public domain): ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat; from the EQ3/6 data set), MINTEQA2 v4 (minteq.v4.dat), WATEQ4F (wateq4f.dat) and the PHREEQC default (phreeqc.dat). In(III) hydrolysis: Baes &amp; Mesmer (1976), <em>The Hydrolysis of Cations</em>, Wiley. Other In(III) complexes: D. G. Tuck (1983), Critical survey of stability constants of complexes of indium, <em>Pure Appl. Chem.</em> 55, 1477–1528. Acetylacetone pKa and metal–acac constants: IUPAC critical evaluation, <em>Pure Appl. Chem.</em> 54, 2557 (1982). In(III) chloride and sulfate: S. A. Ukhov (2019), <em>Fine Chemical Technologies</em> 14(3), 5–32. NTA: G. Anderegg (1982), <em>Pure Appl. Chem.</em> 54, 2693. Glycolate and lactate: R. Portanova et al. (2003), <em>Pure Appl. Chem.</em> 75, 495. Values are shown as they appear in those files. Check critical constants against the original compilations before publishing, for example Baes &amp; Mesmer, NEA-TDB or the IUPAC stability-constants database. The solver is a simple teaching implementation, not a validated code.</p>
+<p>The thermodynamic data are the database files distributed with USGS PHREEQC (public domain): ThermoChimie (sit.dat; ANDRA, NWS, ONDRAF), LLNL (llnl.dat; from the EQ3/6 data set), MINTEQA2 v4 (minteq.v4.dat), WATEQ4F (wateq4f.dat) and the PHREEQC default (phreeqc.dat). In(III) hydrolysis: Baes &amp; Mesmer (1976), <em>The Hydrolysis of Cations</em>, Wiley. Other In(III) complexes: D. G. Tuck (1983), Critical survey of stability constants of complexes of indium, <em>Pure Appl. Chem.</em> 55, 1477–1528. Acetylacetone pKa and metal–acac constants: IUPAC critical evaluation, <em>Pure Appl. Chem.</em> 54, 2557 (1982). In(III) chloride and sulfate: S. A. Ukhov (2019), <em>Fine Chemical Technologies</em> 14(3), 5–32. NTA: G. Anderegg (1982), <em>Pure Appl. Chem.</em> 54, 2693. Glycolate and lactate: R. Portanova et al. (2003), <em>Pure Appl. Chem.</em> 75, 495. Gallium hydrolysis: P. L. Brown and C. Ekberg (2016), <em>Hydrolysis of Metal Ions</em>, Wiley; Ga(OH)₃(am): NIST SRD 46. Values are shown as they appear in those files. Check critical constants against the original compilations before publishing, for example Baes &amp; Mesmer, NEA-TDB or the IUPAC stability-constants database. The solver is a simple teaching implementation, not a validated code.</p>
 </div></footer>
 
 <script>
@@ -470,6 +470,7 @@ const SUPP=`# Supplement (In(III) plus Zn and Al acac). Hydrolysis: Baes & Mesme
 # Brown & Ekberg (2016) give log K = -9.16 for In(OH)2+ (vs -7.82 here).
 SOLUTION_MASTER_SPECIES
 In        In+3      0     In      114.82
+Ga        Ga+3      0     Ga      69.723
 SOLUTION_SPECIES
 In+3 = In+3
     log_k 0
@@ -565,6 +566,36 @@ In+3 + Lactate- = InLactate+2
     log_k 3.14
 In+3 + 2 Lactate- = In(Lactate)2+
     log_k 5.74
+# --- Gallium(III) ---
+# Hydrolysis: Brown & Ekberg (2016) Hydrolysis of Metal Ions (Wiley), as tabulated in the Wikipedia
+#   'Hydrolysis constant' compilation table; infinite dilution, 25 C.
+Ga+3 = Ga+3
+    log_k 0
+Ga+3 + H2O = GaOH+2 + H+
+    log_k -2.74
+Ga+3 + 2 H2O = Ga(OH)2+ + 2 H+
+    log_k -7.0
+Ga+3 + 3 H2O = Ga(OH)3 + 3 H+
+    log_k -11.96
+Ga+3 + 4 H2O = Ga(OH)4- + 4 H+
+    log_k -15.52
+# Ga-acac: IUPAC acac evaluation, Pure Appl. Chem. 54, 2557 (1982), tentative, 30 C, I -> 0 (ref. 55Ia).
+Ga+3 + Acac- = GaAcac+2
+    log_k 9.4       # +/- 0.2
+Ga+3 + 2 Acac- = Ga(Acac)2+
+    log_k 17.75     # +/- 0.30
+Ga+3 + 3 Acac- = Ga(Acac)3
+    log_k 23.65     # +/- 0.40
+# Ga-NTA: Anderegg (1982) Pure Appl. Chem. 54, 2693, log K1 13.7, tentative, 0.1 M KNO3, 20 C. Not corrected to I = 0.
+Ga+3 + Nta-3 = Ga(Nta)
+    log_k 13.7
+# Ga-glycolate: Portanova et al. (2003) Pure Appl. Chem. 75, 495, provisional, 0.2 M NaClO4, 25 C (ref. 76AM).
+Ga+3 + Glycolate- = GaGlycolate+2
+    log_k 3.39
+Ga+3 + 2 Glycolate- = Ga(Glycolate)2+
+    log_k 6.53
+Ga+3 + 3 Glycolate- = Ga(Glycolate)3
+    log_k 9.20
 # Zinc acetylacetonate: same IUPAC 1982 evaluation, Table 32, recommended, 25 C, I = 0.
 Zn+2 + Acac- = ZnAcac+
     log_k 5.03      # +/- 0.05
@@ -584,6 +615,12 @@ PHASES
 In(OH)3(s)
 In(OH)3 + 3 H+ = In+3 + 3 H2O
     log_k 5.08      # from log Ksp(In(OH)3 = In+3 + 3 OH-) = -36.92 and log Kw = -14
+GaOOH(s)
+GaO(OH) + 3 H+ = Ga+3 + 2 H2O
+    log_k 1.49      # Brown & Ekberg 2016: GaO(OH)(s) + H2O = Ga+3 + 3 OH-, log K = -40.51; -40.51 + 3 x 14.00 = 1.49
+Ga(OH)3(am)
+Ga(OH)3 + 3 H+ = Ga+3 + 3 H2O
+    log_k 5.0       # NIST46 (Smith et al. 2003): Ga(OH)3(s) = Ga+3 + 3 OH-, log K = -37.0; -37.0 + 42.00 = 5.0
 `;
 DBS.push({id:'in-supp',text:SUPP,label:'In(III) supplement (Baes & Mesmer; Tuck; Ukhov; IUPAC acac)',supp:true});
 const PRESETS=[

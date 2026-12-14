@@ -23,6 +23,8 @@ compilation. Further complexes:
 - In(III)-NTA (In(Nta), In(Nta)2-3; 0.1 M) and NTA protonation (I = 0): G. Anderegg (1982), Pure Appl. Chem. 54, 2693.
 - In(III) glycolate and lactate (1:1, 1:2; provisional, 0.2 M) and their pKa (I = 0): R. Portanova et al. (2003),
   Pure Appl. Chem. 75, 495.
+- Ga(III): hydrolysis and GaO(OH)(s) from Brown & Ekberg (2016), Hydrolysis of Metal Ions (I = 0); Ga(OH)3(am) from
+  NIST SRD 46; Ga-acac (IUPAC 1982), Ga-NTA (Anderegg 1982, 0.1 M) and Ga-glycolate (Portanova 2003, 0.2 M).
 - A database's own reaction always wins over the supplement's copy of it (no duplicates).
 - In(III) fluoride, bromide, iodide, thiocyanate and nitrate: D. G. Tuck (1983), Pure Appl. Chem. 55, 1477
   (recommended/tentative values only), measured in 0.5-4 M perchlorate, NOT corrected to I = 0.
