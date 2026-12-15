@@ -2,6 +2,21 @@
 
 All constants live in the `SUPP` block in `index.html` (PHREEQC syntax), merged on top of every bundled database.
 
+## 2026-12-14 (daily update #3)
+### Added
+- Ga(III) master species and hydrolysis: GaOH+2 -2.74, Ga(OH)2+ -7.0, Ga(OH)3 -11.96, Ga(OH)4- -15.52 (Brown & Ekberg 2016, I = 0, 25 C,
+  via the Wikipedia 'Hydrolysis constant' table). Brown & Ekberg chosen over Baes & Mesmer 1976 and NIST46 as the most recent evaluation.
+- GaOOH(s): log K 1.49 (B&E 2016 log Ksp -40.51 with OH-; -40.51 + 3 x 14.00). Ga(OH)3(am): log K 5.0 (NIST46 -37.0 + 42.00).
+- GaAcac+2 9.4, Ga(Acac)2+ 17.75, Ga(Acac)3 23.65: IUPAC 1982 acac evaluation, tentative, 30 C, I -> 0 (ref. 55Ia).
+- Ga(Nta) 13.7: Anderegg 1982, tentative, 0.1 M KNO3, 20 C.
+- GaGlycolate+2 3.39, Ga(Glycolate)2+ 6.53, Ga(Glycolate)3 9.20: Portanova et al. 2003, provisional, 0.2 M NaClO4, 25 C (ref. 76AM).
+  (These Ga complexes were found on 2026-12-07/08 but held back until Ga hydrolysis was available.)
+### Not changed
+- LLNL already lists Ga+3 as a bare ion; per the no-duplicate rule its own entry is kept and only the missing species are added.
+
+## 2026-12-09 to 2026-12-13
+- No data added. 12-09: nothing usable found (see sources below). 12-10 to 12-13: web lookups paused while waiting for approval.
+
 ## 2026-12-08 (daily update #2)
 ### Added
 - In(Nta) (log K1 16.9) and In(Nta)2-3 (log beta2 24.3 = 16.9 + 7.4): Anderegg 1982 (IUPAC NTA survey), Table 2.19, tentative,
@@ -53,12 +68,18 @@ All constants live in the `SUPP` block in `index.html` (PHREEQC syntax), merged 
 - Anderegg (1982) Pure Appl. Chem. 54, 2693: IUPAC NTA survey. Used In-NTA and NTA protonation. The selected-constants list at the end was not readable.
 - Portanova et al. (2003) Pure Appl. Chem. 75, 495: alpha-hydroxycarboxylic acids, Part II. Used In glycolate and lactate.
 - Anderegg et al. (2005) Pure Appl. Chem. 77, 1445: complexones (IDA, MIDA, DTPA...). Not EDTA; not yet read for In.
+- In-EDTA (2026-12-09): only a secondary quote (log K 24.9 in a table of an Inorg. Chem. In/Ga bis(aminoethanethiol) paper, no medium
+  or rating). Anderegg (1977) IUPAC EDTA survey is a book, not online. Not added.
+- In oxalate (2026-12-09): Tuck (1983) says the constants 'lack any certainty'. Not added.
+- Cigala et al. (2013) Monatsh. Chem. 144, 761 (Sn(II) tartrate, malate, citrate): paywalled, numbers not readable.
+- Sn(II)-acac (2026-12-09): no aqueous formation constants found; IUPAC 1982 acac evaluation has none.
+- Already in bundled databases (not duplicated): ThermoChimie Sn(II) citrate, EDTA, NTA, oxalate; MINTEQ v4 Sn(II) acetate (1:1-1:3), EDTA.
+- Wikipedia 'Hydrolysis constant' table (B&M 1976 / NIST46 / B&E 2016 columns): used for Ga hydrolysis.
 
 ## Still to look for
-1. In(III): EDTA (Anderegg 1977 IUPAC EDTA survey is a book, not online; look for an open tabulation that names it),
-   acetate/oxalate/citrate (Tuck 1983 tables garbled; try NIST46-based or newer primary papers), In2O3(s)/In(OH)3(s)
-   solubility at I = 0, decision on the hydrolysis set (Baes & Mesmer vs Brown & Ekberg 2016 vs Ukhov 2019), In(acac)3 at I = 0.
-2. Sn(II)/Sn(IV): acac complexes (none in IUPAC 1982), carboxylates beyond ThermoChimie (NEA-TDB Tin volume, Gamsjager et al. 2012;
-   Cigala et al. 2012).
-3. Zr, Hf, Ga, Sb, Bi, Ti: reliable acac/carboxylate/chloride constants (Ga only together with Ga hydrolysis);
-   Zn and Al glycolate/lactate/NTA if a consistent set exists.
+1. In(III): EDTA (open tabulation naming Anderegg 1977 or NIST46), acetate/citrate (newer primary papers), In2O3(s)/In(OH)3(s)
+   solubility at I = 0, decision on the In hydrolysis set (Baes & Mesmer vs Brown & Ekberg 2016 vs Ukhov 2019), In(acac)3 at I = 0.
+2. Sn(II)/Sn(IV): malonate/succinate/adipate (Cigala/Sammartano group, I = 0.15 M NaNO3; open-access copy?), Sn(IV) hydrolysis/organics
+   beyond ThermoChimie.
+3. Zr, Hf, Sb, Bi, Ti: hydrolysis (Brown & Ekberg / Wikipedia table) first, then acac/carboxylate/chloride constants;
+   Zn and Al glycolate/lactate/NTA if a consistent set exists; Ga lactate/citrate/EDTA.
