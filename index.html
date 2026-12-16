@@ -164,7 +164,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 <li>Use the <em>Precipitation</em> switch to leave solids out entirely (the saturation index is still reported, so you can see when a solution is supersaturated), or click individual solids under the plot to include or exclude them. Solids are equilibrium phases. Well-crystallised minerals such as hematite often win thermodynamically but form slowly. Untick them in the system table if they don't apply to your experiment.</li>
 <li>Concentrations are treated as molal ≈ molar, and gases are left out.</li>
 <li>Databases name things differently. MINTEQ v4 uses Sn(OH)₂ as the Sn(II) component, and ThermoChimie writes Sn(OH)⁺ where LLNL writes SnOH⁺. Check the component suggestions when you switch databases.</li>
-<li>None of the PHREEQC databases has In(III) complexes. The page adds In³⁺ hydrolysis (Baes &amp; Mesmer 1976) plus Cl⁻ and SO₄²⁻ complexes (Ukhov 2019, I = 0), acac⁻ complexes of In, Zn and Al (IUPAC 1982), In–NTA (IUPAC 1982, 0.1 M), In–glycolate and In–lactate (IUPAC 2003, 0.2 M) and F⁻, Br⁻, I⁻, SCN⁻ and NO₃⁻ complexes (Tuck 1983, measured at 0.5–4 M, not corrected to I = 0) on top. Switch them off under <a href="#yours">Your data</a>. Acetate, oxalate, citrate and EDTA complexes of indium aren't included yet, because no reliable values have been found for them. Add your own constants there.</li></ul></div>
+<li>None of the PHREEQC databases has In(III) complexes. The page adds In³⁺ hydrolysis (Baes &amp; Mesmer 1976) plus Cl⁻ and SO₄²⁻ complexes (Ukhov 2019, I = 0), acac⁻ complexes of In, Zn and Al (IUPAC 1982), In–NTA (IUPAC 1982, 0.1 M), In–glycolate and In–lactate (IUPAC 2003, 0.2 M) and F⁻, Br⁻, I⁻, SCN⁻ and NO₃⁻ complexes (Tuck 1983, measured at 0.5–4 M, not corrected to I = 0) on top. Switch them off under <a href="#yours">Your data</a>. EDTA, oxalate and acetate complexes of indium (Tuck 1983) are included too, but not corrected to I = 0 and rated low to medium confidence (see the notes under <a href="#yours">Your data</a>). Indium citrate is still missing, because the survey rejects every published value. Add your own constants there.</li></ul></div>
 </div></section>
 
 <style>
@@ -207,7 +207,7 @@ Ga(OH)3 + 3 H+ = Ga+3 + 3 H2O
 </div>
 <div>
 <h3>Built-in In(III) supplement</h3>
-<p class="note">None of the PHREEQC databases has indium complexes, so the page adds them to whichever database you choose. Hydrolysis comes from Baes &amp; Mesmer (1976): InOH²⁺, In(OH)₂⁺, In(OH)₃, In(OH)₄⁻ and In(OH)₃(s). Chloride (InCl²⁺ to InCl₄⁻) and sulfate (InSO₄⁺ to In(SO₄)₃³⁻) come from Ukhov's SIT re-evaluation (2019), at I = 0. Acetylacetonate comes from the IUPAC acac evaluation (1982): InAcac²⁺ and In(acac)₂⁺ at I = 0, and In(acac)₃ at I = 0.1 M. The same source also gives Zn–acac and Al–acac, both at I = 0, plus the acac pKa of 8.99. Gallium is included too: hydrolysis and GaO(OH)(s) from Brown &amp; Ekberg (2016) at I = 0, Ga(OH)₃(am) from NIST 46, and Ga complexes with acac (IUPAC 1982, I → 0), NTA (IUPAC 1982, 0.1 M) and glycolate (IUPAC 2003, 0.2 M). In–NTA (In(NTA), In(NTA)₂³⁻) comes from Anderegg's IUPAC NTA survey (1982), at 0.1 M. In–glycolate and In–lactate (1:1 and 1:2) come from IUPAC's α-hydroxycarboxylic acid evaluation (2003), rated provisional and measured at 0.2 M, with the ligand pKa values from the same report. If a database already has a reaction, its own version is used, never a second copy. Fluoride (InF²⁺ to InF₄⁻), bromide (InBr²⁺, InBr₂⁺), iodide (InI²⁺), thiocyanate (InSCN²⁺) and nitrate (InNO₃²⁺, In(NO₃)₂⁺) come from Tuck's IUPAC indium survey (1983), using only values rated <em>recommended</em> or <em>tentative</em>. Those were measured in 0.5–4 M perchlorate and are <strong>not corrected to zero ionic strength</strong>, so they are most meaningful at I ≈ 0.5–1 M. The exact medium for each is listed in the database browser and the source text. Values the survey rates doubtful, and data from non-aqueous solvents, are left out. Your own custom reactions still take priority over it. You can see the exact values and sources in the database browser under <em>In(III) supplement</em>.</p>
+<p class="note">None of the PHREEQC databases has indium complexes, so the page adds them to whichever database you choose. Hydrolysis comes from Baes &amp; Mesmer (1976): InOH²⁺, In(OH)₂⁺, In(OH)₃, In(OH)₄⁻ and In(OH)₃(s). Chloride (InCl²⁺ to InCl₄⁻) and sulfate (InSO₄⁺ to In(SO₄)₃³⁻) come from Ukhov's SIT re-evaluation (2019), at I = 0. Acetylacetonate comes from the IUPAC acac evaluation (1982): InAcac²⁺ and In(acac)₂⁺ at I = 0, and In(acac)₃ at I = 0.1 M. The same source also gives Zn–acac and Al–acac, both at I = 0, plus the acac pKa of 8.99. Gallium is included too: hydrolysis and GaO(OH)(s) from Brown &amp; Ekberg (2016) at I = 0, Ga(OH)₃(am) from NIST 46, and Ga complexes with acac (IUPAC 1982, I → 0), NTA (IUPAC 1982, 0.1 M) and glycolate (IUPAC 2003, 0.2 M). In–NTA (In(NTA), In(NTA)₂³⁻) comes from Anderegg's IUPAC NTA survey (1982), at 0.1 M. In–glycolate and In–lactate (1:1 and 1:2) come from IUPAC's α-hydroxycarboxylic acid evaluation (2003), rated provisional and measured at 0.2 M, with the ligand pKa values from the same report. Tuck (1983) also supplies In–EDTA (In(Edta)⁻, log K 24.95 in 0.1 M KNO₃ at 20 °C, tentative; InH(Edta) is derived from the reported pK of 1.5), In–oxalate (In(Ox)₃³⁻ only, log β₃ 14.7 in 0.1 M KClO₄ at 20 °C, tentative, low confidence) and In–acetate (log K 3.50, 2.45 and 1.95 in 2 M NaClO₄ at 20 °C, low confidence). None is corrected to zero ionic strength. If a database already has a reaction, its own version is used, never a second copy. Fluoride (InF²⁺ to InF₄⁻), bromide (InBr²⁺, InBr₂⁺), iodide (InI²⁺), thiocyanate (InSCN²⁺) and nitrate (InNO₃²⁺, In(NO₃)₂⁺) come from Tuck's IUPAC indium survey (1983), using only values rated <em>recommended</em> or <em>tentative</em>. Those were measured in 0.5–4 M perchlorate and are <strong>not corrected to zero ionic strength</strong>, so they are most meaningful at I ≈ 0.5–1 M. The exact medium for each is listed in the database browser and the source text. Values the survey rates doubtful, and data from non-aqueous solvents, are left out. Your own custom reactions still take priority over it. You can see the exact values and sources in the database browser under <em>In(III) supplement</em>.</p>
 <label class="chk" style="margin:6px 0 18px"><input type="checkbox" id="suppchk"> Add the In(III) supplement to every database</label>
 <h3>Load a whole database</h3>
 <p class="note">Any PHREEQC-format <code>.dat</code> file works: Thermoddem, a newer ThermoChimie release, or your own lab file. It's read in this browser only and then appears in the database list.</p>
@@ -566,6 +566,25 @@ In+3 + Lactate- = InLactate+2
     log_k 3.14
 In+3 + 2 Lactate- = In(Lactate)2+
     log_k 5.74
+# --- In(III) EDTA, oxalate and acetate: D. G. Tuck (1983) Pure Appl. Chem. 55, 1477, Table 9. NOT corrected to I = 0. ---
+# EDTA (entry 49): log K1 24.95, 0.1 M KNO3, 20 C, 'tentative' (Tuck's rating of Anderegg's critical review, ref 78A;
+#   0.1 M NaClO4 gives 24.37). pK[InHL] = 1.5, so InH(Edta) = 24.95 + 1.5 = 26.45 (derived).
+In+3 + Edta-4 = In(Edta)-
+    log_k 24.95
+In+3 + H+ + Edta-4 = InH(Edta)
+    log_k 26.45
+# Oxalate (entry 36c, ref 63S): log beta3 14.7 +/- 0.1, 0.1 M KClO4, 20 C, solvent extraction, 'tentative'.
+#   LOW confidence: Tuck says the oxalate constants lack any certainty. Only beta3 is given at this rating.
+In+3 + 3 Ox-2 = In(Ox)3-3
+    log_k 14.7
+# Acetate (entry 2a, Sunden 1953, ref 53S): emf, 2 M NaClO4, 20 C: K1 3.50, K2 2.45, K3 1.95 -> beta 3.50 / 5.95 / 7.90.
+#   LOW confidence (2 M medium; K4 and above unreadable in the scan, not added).
+In+3 + Acetate- = InAcetate+2
+    log_k 3.50
+In+3 + 2 Acetate- = In(Acetate)2+
+    log_k 5.95
+In+3 + 3 Acetate- = In(Acetate)3
+    log_k 7.90
 # --- Gallium(III) ---
 # Hydrolysis: Brown & Ekberg (2016) Hydrolysis of Metal Ions (Wiley), as tabulated in the Wikipedia
 #   'Hydrolysis constant' compilation table; infinite dilution, 25 C.

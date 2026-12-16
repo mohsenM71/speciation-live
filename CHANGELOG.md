@@ -2,6 +2,26 @@
 
 All constants live in the `SUPP` block in `index.html` (PHREEQC syntax), merged on top of every bundled database.
 
+## 2026-12-16 (weekly review; first one; applied after the user replied "approve, apply all changes" in chat)
+Proposal files: claude/proposals/2026-12-16.md and 2026-12-16-addendum.md. Sources: Tuck (1983) and Anderegg et al. (2005), both read in full text from PDFs the user uploaded.
+### Added (all from Tuck 1983, Table 9; 20 C; NOT corrected to I = 0)
+- In(Edta)-: log K 24.95 (0.1 M KNO3, tentative; Tuck's rating of Anderegg's critical review, ref 78A). InH(Edta): 26.45 (= 24.95 + pK[InHL] 1.5, derived).
+- In(Ox)3-3: log beta3 14.7 +/- 0.1 (0.1 M KClO4, solvent extraction, ref 63S, tentative; LOW confidence).
+- InAcetate+2 / In(Acetate)2+ / In(Acetate)3: log beta 3.50 / 5.95 / 7.90 (2 M NaClO4, Sunden 1953, ref 53S; LOW confidence; K4+ unreadable, not added).
+### Supersedes earlier notes
+- The 2026-12-09 entries "In-EDTA: only a secondary quote" and "In oxalate: not added" are replaced by the above.
+### Considered, not applied
+- In-DTPA 29.3 +/- 0.5, In-NOTA 26.2, In-TTHA 26.9, In-DOTA 21.89 (Anderegg 2005, 0.1 M, 25 C): the bundled databases have no DTPA/NOTA/TTHA/DOTA ligands. Add only together with the ligand's protonation constants.
+- In-EDTA alternative 24.37 (0.1 M NaClO4): kept 24.95 as the main value; the alternative is a different medium, not a second species.
+- In citrate: every published value rejected by Tuck. Still absent.
+- In oxalate K1 5.30 / K2 5.22 (66H, 1 M NaClO4): doubtful; only the tentative beta3 was used.
+### Not checked
+- The edited page was not opened in a browser; the new lines follow the same syntax as existing entries. Component names used: Edta-4, Ox-2, Acetate- (ThermoChimie and MINTEQ v4 names). Databases without these names get them as new components.
+### Sources checked
+- Tuck (1983) Pure Appl. Chem. 55, 1477: now read in full from the uploaded PDF (EDTA, acetate, oxalate, citrate sections).
+- Anderegg et al. (2005) Pure Appl. Chem. 77, 1445: read for In (DTPA, TTHA, NOTA, DOTA); no EDTA, citrate, oxalate or acetate.
+- No new database release found (PHREEQC 3.8.6, 7 Jan 2025; sit.dat = ThermoChimie v12a). ThermoChimie site not yet read.
+
 ## 2026-12-14 (daily update #3)
 ### Added
 - Ga(III) master species and hydrolysis: GaOH+2 -2.74, Ga(OH)2+ -7.0, Ga(OH)3 -11.96, Ga(OH)4- -15.52 (Brown & Ekberg 2016, I = 0, 25 C,

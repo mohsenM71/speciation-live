@@ -25,6 +25,9 @@ compilation. Further complexes:
   Pure Appl. Chem. 75, 495.
 - Ga(III): hydrolysis and GaO(OH)(s) from Brown & Ekberg (2016), Hydrolysis of Metal Ions (I = 0); Ga(OH)3(am) from
   NIST SRD 46; Ga-acac (IUPAC 1982), Ga-NTA (Anderegg 1982, 0.1 M) and Ga-glycolate (Portanova 2003, 0.2 M).
+- In(III) EDTA (log K 24.95, InH(Edta) derived), oxalate (beta3 14.7 only) and acetate (K1-K3, 2 M NaClO4): D. G. Tuck (1983),
+  Pure Appl. Chem. 55, 1477, Table 9 (0.1-2 M media, 20 C, NOT corrected to I = 0; oxalate and acetate are low confidence).
+  Indium citrate is still absent (all published values rejected by the survey).
 - A database's own reaction always wins over the supplement's copy of it (no duplicates).
 - In(III) fluoride, bromide, iodide, thiocyanate and nitrate: D. G. Tuck (1983), Pure Appl. Chem. 55, 1477
   (recommended/tentative values only), measured in 0.5-4 M perchlorate, NOT corrected to I = 0.
